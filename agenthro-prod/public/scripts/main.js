@@ -212,7 +212,7 @@
         card.target = '_blank';
         card.rel = 'noopener noreferrer';
       }
-      card.setAttribute('aria-label', c.titleLines.join(' '));
+      card.setAttribute('aria-label', c.name || c.titleLines.join(' '));
       card.style.width = c.cardSize;
       card.style.height = c.cardSize;
       card.style.background = c.bg;

@@ -194,6 +194,11 @@
 					"type": "string"
 				},
 				{
+					"slug": "hide_title",
+					"label": "Hide title",
+					"type": "boolean"
+				},
+				{
 					"slug": "coming_soon",
 					"label": "Coming soon",
 					"type": "boolean"

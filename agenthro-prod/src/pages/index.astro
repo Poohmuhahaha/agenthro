@@ -90,6 +90,8 @@ const projectData = projects.map((project) => ({
 	title: project.data.title,
 	url: project.data.url ?? "",
 	background: project.data.background ?? "",
+	cover: typeof project.data.cover === "object" ? imageUrl(project.data.cover) : "",
+	hide_title: project.data.hide_title ?? false,
 	coming_soon: project.data.coming_soon ?? false,
 }));
 
@@ -298,7 +300,7 @@ const deckHeight = `calc(100dvh + ${Math.max(0, people.length - 1)} * 72dvh)`;
 				var title = project.title || (slot.titleLines || []).join(' ');
 				return Object.assign({}, slot, {
 					name: title.replace(/\n/g, ' '),
-					titleLines: title
+					titleLines: (project.hide_title ? '' : title)
 						.split('\n')
 						.map(function (line) { return line.trim(); })
 						.filter(Boolean),
