@@ -271,6 +271,24 @@ MCP endpoint นี้ **รับเฉพาะ Bearer token** (API token) —
 > บาง client (เช่น Claude Desktop บางเวอร์ชัน) อาจต้องใช้ bridge เช่น `npx mcp-remote <url>` หรือ connector ของ client เอง
 > บาง client รองรับ OAuth discovery ของ MCP endpoint นี้ด้วย แต่การใช้ API token ตรง ๆ จะง่ายกว่า
 
+### ทดสอบ MCP ด้วย curl
+
+หลังสร้าง API token แล้ว ทดสอบว่า endpoint ทำงาน:
+
+```bash
+curl -s -X POST https://agenthro.creativelabth.com/_emdash/api/mcp \
+  -H "Authorization: Bearer $AGENTHRO_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+ถ้าสำเร็จจะได้ response แบบ SSE (`event: message` + `data: ...`) ซึ่งมี tools เช่น
+`content_list`, `content_get`, `content_create`, `content_update`, `content_publish`, `media_upload`
+
+> ถ้าไม่ใส่ header `Accept: application/json, text/event-stream` อาจได้ `406 Not Acceptable`
+> (MCP client ปกติจะใส่ header นี้ให้เอง)
+
 ### 3. Tools ที่ใช้บ่อย
 
 - `schema_get_collection` — ดู field/ตัวเลือกที่ถูกต้อง
