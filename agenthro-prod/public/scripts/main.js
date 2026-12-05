@@ -338,7 +338,7 @@
   var cardStack = document.getElementById('people-card-stack');
   if (cardStack) {
     var deckCards = Array.prototype.slice.call(cardStack.querySelectorAll('.profile-card'));
-    var visibleDeckCards = deckCards.slice();
+    var visibleDeckCards = deckCards.filter(function (card) { return !card.hidden; });
     var deckRaf = 0;
     var updateDeckCards = function () {
       deckRaf = 0;
@@ -365,10 +365,10 @@
       if (deckRaf) return;
       deckRaf = window.requestAnimationFrame(updateDeckCards);
     };
-    var applyPeopleFilter = function (role) {
+    var applyPeopleFilter = function (group) {
       visibleDeckCards = [];
       deckCards.forEach(function (card) {
-        var matches = role === 'all' || card.getAttribute('data-role') === role;
+        var matches = card.getAttribute('data-people-group') === group;
         card.hidden = !matches;
         if (matches) {
           card.style.opacity = '';
@@ -396,7 +396,7 @@
           filterButtons.forEach(function (other) {
             other.setAttribute('aria-pressed', String(other === button));
           });
-          applyPeopleFilter(button.getAttribute('data-people-filter') || 'all');
+          applyPeopleFilter(button.getAttribute('data-people-filter') || '');
         });
       });
     }

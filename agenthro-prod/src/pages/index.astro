@@ -66,18 +66,29 @@ const sponsorEntries = [...sponsorsResult.entries].sort(bySort);
 const people = [...peopleResult.entries].sort(bySort);
 const principles = [...principlesResult.entries].sort(bySort);
 
-const roleOptions = Array.from(
-	new Set(
-		people
-			.map((person) => (person.data.role ?? "").trim())
-			.filter(Boolean),
+const peopleGroups = [
+	{
+		id: "director-advisor",
+		label: "Director & Advisor",
+		roles: ["DIRECTOR", "ADVISOR"],
+	},
+	{
+		id: "researcher",
+		label: "Researcher",
+		roles: ["RESEARCHER", "RESEARCH AFFILIATE"],
+	},
+];
+
+const roleGroup = (role: string) =>
+	peopleGroups.find((group) => group.roles.includes(role.trim().toUpperCase()));
+
+const availableGroups = peopleGroups.filter((group) =>
+	people.some((person) =>
+		group.roles.includes((person.data.role ?? "").trim().toUpperCase()),
 	),
 );
 
-const roleLabel = (role: string) =>
-	role
-		.toLowerCase()
-		.replace(/\b\w/g, (character) => character.toUpperCase());
+const initialGroup = availableGroups[0] ?? null;
 
 function imageUrl(
 	image: string | { src?: string; id?: string; meta?: Record<string, unknown> } | null | undefined,
@@ -119,7 +130,12 @@ const vipSponsors = sponsorEntries.filter((entry) => entry.data.tier === "vip");
 const importantSponsors = sponsorEntries.filter((entry) => entry.data.tier === "important");
 const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier === "affiliation");
 
-const deckHeight = `calc(100dvh + ${Math.max(0, people.length - 1)} * 72dvh)`;
+const initialPeopleCount = initialGroup
+	? people.filter((person) =>
+			initialGroup.roles.includes((person.data.role ?? "").trim().toUpperCase()),
+		).length
+	: people.length;
+const deckHeight = `calc(100dvh + ${Math.max(0, initialPeopleCount - 1)} * 72dvh)`;
 ---
 
 <AgenthroLayout
@@ -468,29 +484,20 @@ const deckHeight = `calc(100dvh + ${Math.max(0, people.length - 1)} * 72dvh)`;
 				<h2 id="people-title" data-i18n="people.title">
 					{peopleSection?.title ?? "People"}
 				</h2>
-				{people.length > 0 && (
+				{availableGroups.length > 0 && (
 					<div
 						class="people-filter"
 						role="group"
-						aria-label="Filter people by role"
+						aria-label="Filter people by group"
 					>
-						<button
-							type="button"
-							class="people-filter-btn"
-							data-people-filter="all"
-							aria-pressed="true"
-							data-i18n="people.all"
-						>
-							All
-						</button>
-						{roleOptions.map((role) => (
+						{availableGroups.map((group, index) => (
 							<button
 								type="button"
 								class="people-filter-btn"
-								data-people-filter={role}
-								aria-pressed="false"
+								data-people-filter={group.id}
+								aria-pressed={index === 0 ? "true" : "false"}
 							>
-								{roleLabel(role)}
+								{group.label}
 							</button>
 						))}
 					</div>
@@ -516,11 +523,12 @@ const deckHeight = `calc(100dvh + ${Math.max(0, people.length - 1)} * 72dvh)`;
 						const y = offsetsY[index % offsetsY.length];
 						const role = (person.data.role ?? "").trim();
 						const roleLines = role.split(/\s+/).filter(Boolean);
+						const group = roleGroup(role);
 						return (
 							<article
 								class="profile-card"
-								data-role={role}
-								data-deck-index={index}
+								data-people-group={group?.id ?? ""}
+								hidden={initialGroup !== null && group?.id !== initialGroup.id}
 								style={`--card-index: ${index}; --card-rotation: ${rotation}deg; --card-x: ${x}%; --card-y: ${y}%;`}
 								aria-label={`${person.data.name}, ${role}`}
 							>
