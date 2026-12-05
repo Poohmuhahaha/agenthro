@@ -259,6 +259,7 @@
 				"listColumns": [
 					"title",
 					"authors",
+					"research_theme",
 					"year"
 				],
 				"quickCreate": true
@@ -270,6 +271,20 @@
 					"type": "string",
 					"required": true,
 					"searchable": true
+				},
+				{
+					"slug": "research_theme",
+					"label": "Research Theme",
+					"type": "select",
+					"required": true,
+					"validation": {
+						"options": [
+							"Attribution",
+							"Attachment",
+							"Authority",
+							"Adaptation"
+						]
+					}
 				},
 				{
 					"slug": "authors",
@@ -711,33 +726,6 @@
 				{
 					"slug": "creativity",
 					"label": "Creativity"
-				}
-			]
-		},
-		{
-			"name": "research_theme",
-			"label": "Research Themes",
-			"labelSingular": "Research Theme",
-			"hierarchical": false,
-			"collections": [
-				"publications"
-			],
-			"terms": [
-				{
-					"slug": "attribution",
-					"label": "Attribution"
-				},
-				{
-					"slug": "attachment",
-					"label": "Attachment"
-				},
-				{
-					"slug": "authority",
-					"label": "Authority"
-				},
-				{
-					"slug": "adaptation",
-					"label": "Adaptation"
 				}
 			]
 		}

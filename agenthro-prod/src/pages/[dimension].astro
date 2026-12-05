@@ -28,7 +28,7 @@ if (!theme) {
 const { entries: publicationEntries, cacheHint: publicationsHint } =
 	await getEmDashCollection("publications", {
 		status: "published",
-		where: { research_theme: theme.id },
+		where: { research_theme: theme.data.title },
 		limit: 200,
 	});
 

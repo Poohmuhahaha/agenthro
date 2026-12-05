@@ -116,6 +116,7 @@ export interface Publication {
   slug: string | null;
   status: string;
   title: string;
+  research_theme: "Attribution" | "Attachment" | "Authority" | "Adaptation";
   authors?: string;
   publication_type?: "White Paper/Memo" | "Academic Paper" | "Conference Proceedings" | "Journal Article" | "Technical Report" | "Preprint" | "Book Chapter" | "Other";
   venue?: string;
