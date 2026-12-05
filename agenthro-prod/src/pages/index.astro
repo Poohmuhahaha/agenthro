@@ -91,6 +91,12 @@ const peopleByGroup = peopleGroups.map((group) => ({
 	),
 }));
 
+const cardRotations = [-1.5, 2.5, -2.5, 3, -3, 1.5, -1.5];
+const cardOffsetsX = [0, 1.5, -1.5, 2, -2, 1, -1];
+const cardOffsetsY = [0, 3, 6, 9, 12, 15, 18];
+const maxCards = Math.max(1, ...peopleByGroup.map((group) => group.members.length));
+const deckHeight = `calc(100dvh + ${Math.max(0, maxCards - 1)} * 72dvh)`;
+
 function imageUrl(
 	image: string | { src?: string; id?: string; meta?: Record<string, unknown> } | null | undefined,
 ) {
@@ -473,83 +479,104 @@ const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier ===
 					{peopleSection?.lede ?? "Researchers, advisors, engineers, and collaborators behind AGENTHRO."}
 				</p>
 			</header>
-
-			{people.length > 0 && (
-				<div class="people-stacks">
-					{peopleByGroup.map((group) => (
-						<section
-							class="people-stack"
-							data-people-stack
-							aria-labelledby={`people-group-${group.id}`}
-						>
-							<header class="people-stack-head">
-								<h3 id={`people-group-${group.id}`}>{group.label}</h3>
-								<span class="meta">{String(group.members.length).padStart(2, "0")}</span>
-							</header>
-
-							{group.members.length > 0 ? (
-								<div class="people-stack-stage">
-									{group.members.map((person, index) => {
-										const portrait = imageUrl(person.data.portrait);
-										const role = (person.data.role ?? "").trim();
-										const roleLines = role.split(/\s+/).filter(Boolean);
-										return (
-											<article
-												class="profile-card"
-												data-depth={Math.min(index, 3)}
-												aria-label={`${person.data.name}, ${role}`}
-											>
-												<div class:list={["profile-media", portrait && "has-portrait"]}>
-													{portrait ? (
-														<img
-															src={portrait}
-															alt={`Portrait of ${person.data.name}`}
-															loading="lazy"
-														/>
-													) : (
-														<p class="initials">
-															{person.data.initials || initialsFor(person.data.name)}
-														</p>
-													)}
-												</div>
-												<div class="profile-content">
-													<h4>{person.data.name}</h4>
-													<p class="eyebrow">
-														{person.data.eyebrow ?? "PEOPLE / AGENTHRO"}
-													</p>
-													<p
-														class:list={[
-															"role",
-															person.data.role_multiline && "role-multiline",
-														]}
-													>
-														{person.data.role_multiline
-															? roleLines.map((line, lineIndex) => (
-																	<>
-																		{lineIndex > 0 && <br />}
-																		{line}
-																	</>
-																))
-															: role}
-													</p>
-													<p class="description">{person.data.description}</p>
-													<p class="footer">{person.data.footer}</p>
-												</div>
-											</article>
-										);
-									})}
-								</div>
-							) : (
-								<div class="people-stack-empty">
-									<span aria-hidden="true">+</span>
-									<p data-i18n="people.empty">No members yet</p>
-								</div>
-							)}
-						</section>
-					))}
-				</div>
-			)}
 		</div>
+
+		{people.length > 0 && (
+			<div class="people-deck" id="people-deck" style={`height: ${deckHeight};`}>
+				<div class="people-deck-viewport">
+					<div class="container">
+						<div class="people-stacks">
+							{peopleByGroup.map((group) => (
+								<section
+									class="people-stack"
+									data-people-stack
+									aria-labelledby={`people-group-${group.id}`}
+								>
+									<header class="people-stack-head">
+										<h3 id={`people-group-${group.id}`}>{group.label}</h3>
+										<span class="meta">
+											{String(group.members.length).padStart(2, "0")}
+										</span>
+									</header>
+
+									{group.members.length > 0 ? (
+										<div class="people-stack-stage">
+											{group.members.map((person, index) => {
+												const portrait = imageUrl(person.data.portrait);
+												const role = (person.data.role ?? "").trim();
+												const roleLines = role.split(/\s+/).filter(Boolean);
+												const rotation =
+													cardRotations[index % cardRotations.length];
+												const offsetX =
+													cardOffsetsX[index % cardOffsetsX.length];
+												const offsetY =
+													cardOffsetsY[index % cardOffsetsY.length];
+												return (
+													<article
+														class="profile-card"
+														style={`--card-index: ${index}; --card-rotation: ${rotation}deg; --card-x: ${offsetX}%; --card-y: ${offsetY}%;`}
+														aria-label={`${person.data.name}, ${role}`}
+													>
+														{portrait ? (
+															<div class="identity-panel has-portrait">
+																<img
+																	class="portrait"
+																	src={portrait}
+																	alt={`Portrait of ${person.data.name}`}
+																	loading="lazy"
+																/>
+															</div>
+														) : (
+															<div class="identity-panel">
+																<p class="initials">
+																	{person.data.initials ||
+																		initialsFor(person.data.name)}
+																</p>
+															</div>
+														)}
+														<div class="profile-content">
+															<h3>{person.data.name}</h3>
+															<p class="eyebrow">
+																{person.data.eyebrow ?? "PEOPLE / AGENTHRO"}
+															</p>
+															<p
+																class:list={[
+																	"role",
+																	person.data.role_multiline &&
+																		"role-multiline",
+																]}
+															>
+																{person.data.role_multiline
+																	? roleLines.map((line, lineIndex) => (
+																			<>
+																				{lineIndex > 0 && <br />}
+																				{line}
+																			</>
+																		))
+																	: role}
+															</p>
+															<p class="description">
+																{person.data.description}
+															</p>
+															<p class="footer">{person.data.footer}</p>
+														</div>
+													</article>
+												);
+											})}
+										</div>
+									) : (
+										<div class="people-stack-empty">
+											<span aria-hidden="true">+</span>
+											<p data-i18n="people.empty">No members yet</p>
+										</div>
+									)}
+								</section>
+							))}
+						</div>
+					</div>
+				</div>
+			</div>
+		)}
 	</section>
 
 	<section class="wanna-join" id="join" aria-labelledby="join-title">
