@@ -981,10 +981,10 @@ a.four-a-item.is-active:hover {
   .logo-item--badge img { height: 64px; }
 }
 
-/* ---------- People (Scroll-Driven Card Stacks) ---------- */
+/* ---------- People (Hover-Wheel Card Stacks) ---------- */
 .people-section {
   overflow-x: clip;
-  padding-bottom: 0;
+  padding-bottom: var(--ag-space-24);
 }
 .people-header {
   display: flex;
@@ -1004,31 +1004,21 @@ a.four-a-item.is-active:hover {
     align-items: flex-start;
   }
 }
-.people-deck {
-  position: relative;
-  width: 100%;
-}
-.people-deck-viewport {
-  position: sticky;
-  top: 0;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: 100dvh;
-  overflow: hidden;
-}
-.people-deck-viewport > .container { width: 100%; }
 .people-stacks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--ag-space-8);
   align-items: start;
   width: 100%;
-  max-width: var(--ag-container);
+  max-width: 1680px;
   margin-inline: auto;
+  padding-bottom: 64px;
+  overflow: clip;
 }
 .people-stack { min-width: 0; }
 .people-stack-head {
+  position: relative;
+  z-index: 30;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -1036,6 +1026,7 @@ a.four-a-item.is-active:hover {
   margin-bottom: var(--ag-space-4);
   padding-bottom: var(--ag-space-2);
   border-bottom: 1px solid var(--ag-border);
+  background: var(--ag-bg);
 }
 .people-stack-head h3 {
   margin: 0;
@@ -1047,8 +1038,6 @@ a.four-a-item.is-active:hover {
   text-transform: uppercase;
   color: var(--ag-text);
 }
-.people-stack-head .meta { font-size: 11px; }
-
 .people-stack-stage {
   position: relative;
   width: 100%;
@@ -1056,7 +1045,6 @@ a.four-a-item.is-active:hover {
   overflow: visible;
   container-type: inline-size;
 }
-
 .people-stack-empty {
   display: grid;
   place-items: center;
@@ -1064,7 +1052,7 @@ a.four-a-item.is-active:hover {
   aspect-ratio: 1087.04 / 651.75;
   padding: var(--ag-space-6);
   border: 1px dashed var(--ag-border);
-  border-radius: clamp(20px, 5.5cqw, 30px);
+  border-radius: clamp(20px, 5.5cqw, 44px);
   background: color-mix(in srgb, var(--ag-surface) 70%, transparent);
   color: var(--ag-text-muted);
   text-align: center;
@@ -1085,7 +1073,7 @@ a.four-a-item.is-active:hover {
   --exit-y: 0vh;
   --exit-rotation: 0deg;
   --exit-scale: 1;
-  --card-radius: clamp(20px, 5.5cqw, 30px);
+  --card-radius: clamp(20px, 5.5cqw, 44px);
   position: absolute;
   inset: 0;
   z-index: calc(12 - var(--card-index));
@@ -1102,6 +1090,9 @@ a.four-a-item.is-active:hover {
   box-shadow: 0 8px 18px rgb(0 0 0 / 18%);
   color: #f7f9ff;
   line-height: 1.12;
+  transition:
+    transform 180ms var(--ag-ease),
+    opacity 180ms var(--ag-ease);
   will-change: transform, opacity;
 }
 .profile-card .identity-panel {
@@ -1121,7 +1112,7 @@ a.four-a-item.is-active:hover {
   width: 88%;
   margin: 0;
   transform: translate(-50%, -50%);
-  font-size: clamp(30px, 11cqw, 64px);
+  font-size: clamp(30px, 11cqw, 110px);
   line-height: 1;
   text-align: center;
   color: #f7f9ff;
@@ -1160,7 +1151,7 @@ a.four-a-item.is-active:hover {
   top: 6.37%;
   overflow-wrap: anywhere;
   font-family: var(--ag-font-display);
-  font-size: clamp(11px, 3.4cqw, 16px);
+  font-size: clamp(11px, 3.4cqw, 22px);
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.01em;
@@ -1169,7 +1160,7 @@ a.four-a-item.is-active:hover {
   top: 22.48%;
   margin: 0;
   font-family: var(--ag-font-ui);
-  font-size: clamp(7px, 2.2cqw, 10px);
+  font-size: clamp(7px, 2.2cqw, 13px);
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: 0.04em;
@@ -1178,7 +1169,7 @@ a.four-a-item.is-active:hover {
 .profile-card .role {
   top: 35.83%;
   overflow-wrap: anywhere;
-  font-size: clamp(20px, 8.2cqw, 34px);
+  font-size: clamp(20px, 8.2cqw, 56px);
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.02em;
@@ -1190,33 +1181,25 @@ a.four-a-item.is-active:hover {
 }
 .profile-card .description {
   top: 65.75%;
-  font-size: clamp(9px, 2.9cqw, 12px);
+  font-size: clamp(9px, 2.9cqw, 17px);
   line-height: 1.2;
 }
 .profile-card .footer {
   top: auto;
   bottom: 6.6%;
   font-family: var(--ag-font-ui);
-  font-size: clamp(7px, 2.2cqw, 10px);
+  font-size: clamp(7px, 2.2cqw, 13px);
   line-height: 1.4;
   letter-spacing: 0.04em;
   color: rgb(247 249 255 / 72%);
 }
 @media (max-width: 1050px) {
-  .people-deck { height: auto !important; }
-  .people-deck-viewport {
-    position: static;
-    display: block;
-    height: auto;
-    overflow: visible;
-  }
-  .people-deck-viewport > .container {
-    padding-block: var(--ag-space-8) var(--ag-space-16);
-  }
   .people-stacks {
     grid-template-columns: minmax(0, 460px);
     justify-content: center;
     max-width: 460px;
+    padding-bottom: 0;
+    overflow: visible;
   }
   .people-stack-stage {
     display: grid;
@@ -1231,9 +1214,13 @@ a.four-a-item.is-active:hover {
     aspect-ratio: 1087.04 / 651.75;
     transform: none !important;
     opacity: 1 !important;
+    transition: none;
     will-change: auto;
   }
   .people-stack-empty { aspect-ratio: 1087.04 / 651.75; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-card { transition: none; }
 }
 
 /* ---------- Wanna Join (Bold Coral Band) ---------- */

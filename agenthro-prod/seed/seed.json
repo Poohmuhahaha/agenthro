@@ -179,9 +179,58 @@
 					"searchable": true
 				},
 				{
+					"slug": "research_theme",
+					"label": "Research Theme",
+					"type": "select",
+					"validation": {
+						"options": [
+							"Attribution",
+							"Attachment",
+							"Authority",
+							"Adaptation"
+						]
+					}
+				},
+				{
+					"slug": "format",
+					"label": "Format",
+					"type": "select",
+					"validation": {
+						"options": [
+							"Physical",
+							"Digital"
+						]
+					}
+				},
+				{
+					"slug": "summary",
+					"label": "Summary",
+					"type": "text"
+				},
+				{
 					"slug": "url",
 					"label": "Project URL",
 					"type": "url"
+				},
+				{
+					"slug": "links",
+					"label": "Related links",
+					"type": "repeater",
+					"validation": {
+						"subFields": [
+							{
+								"slug": "label",
+								"label": "Label",
+								"type": "string",
+								"required": true
+							},
+							{
+								"slug": "url",
+								"label": "URL",
+								"type": "url"
+							}
+						]
+					}
 				},
 				{
 					"slug": "cover",
@@ -2728,6 +2777,18 @@
 				"status": "published",
 				"data": {
 					"title": "OAT",
+					"research_theme": "Attribution",
+					"format": "Physical",
+					"links": [
+						{
+							"label": "GitHub",
+							"url": "https://github.com/taechasith/AnotherOAT"
+						},
+						{
+							"label": "YouTube",
+							"url": "https://youtube.com/shorts/NpFXmq9Q9bg?si=DPmf6GlCof9eFJ_i"
+						}
+					],
 					"url": "https://oat.creativelabth.com",
 					"background": "#ff684a",
 					"coming_soon": false,
@@ -2741,6 +2802,8 @@
 				"status": "published",
 				"data": {
 					"title": "PEITHO",
+					"research_theme": "Attribution",
+					"format": "Digital",
 					"url": "https://peitho.creativelabth.com",
 					"background": "#f5f2e9",
 					"coming_soon": false,
@@ -2754,6 +2817,8 @@
 				"status": "published",
 				"data": {
 					"title": "DANCE\nBATTLE",
+					"research_theme": "Attachment",
+					"format": "Physical",
 					"url": "https://cybernotsubin.fafromh0me.com/dance-battle",
 					"background": "#d7c5f4",
 					"coming_soon": false,
@@ -2767,6 +2832,14 @@
 				"status": "published",
 				"data": {
 					"title": "SUPERMAN\nSUIT",
+					"research_theme": "Attachment",
+					"format": "Digital",
+					"links": [
+						{
+							"label": "PDF",
+							"url": "https://drive.google.com/file/d/1jUfLf3lkxvdXBoy95WjIRxuxYqIiOSM1/view?usp=sharing"
+						}
+					],
 					"url": "https://spacechi.media.mit.edu/#:~:text=Superman%20Suit%3A%20A%20Photovoltaic%20Neuromuscular%20Safety%20Net%20for%20Off%2DWorld%20Habitats",
 					"background": "#f5ec94",
 					"coming_soon": false,
@@ -2780,6 +2853,8 @@
 				"status": "published",
 				"data": {
 					"title": "QAT\nATLAS",
+					"research_theme": "Authority",
+					"format": "Physical",
 					"url": "https://qatlas.creativelabth.com",
 					"background": "#173f91",
 					"coming_soon": false,
@@ -2793,6 +2868,14 @@
 				"status": "published",
 				"data": {
 					"title": "ROBO\nSONIC",
+					"research_theme": "Authority",
+					"format": "Digital",
+					"links": [
+						{
+							"label": "GitHub",
+							"url": "https://github.com/6710615151/Robosonic"
+						}
+					],
 					"url": "https://humanoid-th.tttracker.space/",
 					"background": "#f5f2e9",
 					"coming_soon": false,
@@ -2806,6 +2889,9 @@
 				"status": "published",
 				"data": {
 					"title": "ROOKAR",
+					"research_theme": "Adaptation",
+					"format": "Physical",
+					"summary": "ให้ธุรกิจรุกฆาต ด้วยรู้ค้า",
 					"url": "https://rookar.creativelabth.com",
 					"background": "#d8ef91",
 					"coming_soon": false,
@@ -2819,6 +2905,9 @@
 				"status": "published",
 				"data": {
 					"title": "AGENT\nRESOURCE",
+					"research_theme": "Adaptation",
+					"format": "Digital",
+					"summary": "Agent ที่เลือก Agent ให้เหมาะกับงานของคุณ",
 					"url": "",
 					"background": "#102c50",
 					"coming_soon": true,

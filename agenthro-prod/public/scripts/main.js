@@ -334,70 +334,45 @@
     }
   }
 
-  /* ---------- People scroll-driven card stacks ---------- */
-  var peopleDeck = document.getElementById('people-deck');
-  if (peopleDeck) {
-    var peopleStacks = Array.prototype.slice.call(
-      peopleDeck.querySelectorAll('[data-people-stack]')
-    );
-    var peopleReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var activeStack = peopleStacks.findIndex(function (stack) {
-      return stack.querySelector('.profile-card');
-    });
-    if (activeStack < 0) activeStack = 0;
-    var updatePeopleDeck = function () {
-      if (window.matchMedia('(max-width: 1050px)').matches) {
-        peopleStacks.forEach(function (stack) {
-          Array.prototype.slice.call(stack.querySelectorAll('.profile-card')).forEach(function (card) {
-            card.style.removeProperty('--exit-y');
-            card.style.removeProperty('--exit-rotation');
-            card.style.removeProperty('--exit-scale');
-            card.style.removeProperty('opacity');
-            card.style.removeProperty('pointer-events');
-            card.removeAttribute('aria-hidden');
-          });
-        });
-        return;
-      }
-      var deckTop = peopleDeck.getBoundingClientRect().top + window.scrollY;
-      var step = window.innerHeight * 0.72;
-      if (step <= 0) return;
-      var scrollProgress = Math.max(0, window.scrollY - deckTop) / step;
-      peopleStacks.forEach(function (stack, stackIndex) {
-        if (stackIndex !== activeStack) return;
-        var cards = Array.prototype.slice.call(stack.querySelectorAll('.profile-card'));
-        if (cards.length === 0) return;
-        var stackProgress = Math.min(scrollProgress, Math.max(0, cards.length - 1));
-        cards.forEach(function (card, index) {
-          var rawProgress = Math.min(1, Math.max(0, stackProgress - index));
-          var progress = peopleReduceMotion ? (rawProgress >= 0.5 ? 1 : 0) : rawProgress;
-          var easedProgress = progress * progress * (3 - 2 * progress);
-          var exitRotation = index % 2 === 0 ? -7 * easedProgress : 7 * easedProgress;
-          var opacity = Math.max(0, 1 - Math.max(0, progress - 0.78) / 0.22);
-          card.style.setProperty('--exit-y', (-132 * easedProgress) + 'vh');
-          card.style.setProperty('--exit-rotation', exitRotation + 'deg');
-          card.style.setProperty('--exit-scale', String(1 - 0.035 * easedProgress));
-          card.style.opacity = String(opacity);
-          card.style.pointerEvents = progress > 0.9 ? 'none' : 'auto';
-          card.setAttribute('aria-hidden', progress > 0.98 ? 'true' : 'false');
-        });
+  /* ---------- People hover-scroll card stacks ---------- */
+  var peopleStacks = Array.prototype.slice.call(document.querySelectorAll('[data-people-stack]'));
+  peopleStacks.forEach(function (stack) {
+    var cards = Array.prototype.slice.call(stack.querySelectorAll('.profile-card'));
+    if (cards.length === 0) return;
+    var maxProgress = Math.max(0, cards.length - 1);
+    var progress = 0;
+    var apply = function (value) {
+      var clamped = Math.min(maxProgress, Math.max(0, value));
+      progress = clamped;
+      cards.forEach(function (card, index) {
+        var raw = Math.min(1, Math.max(0, clamped - index));
+        var eased = raw * raw * (3 - 2 * raw);
+        var exitRotation = index % 2 === 0 ? -7 * eased : 7 * eased;
+        var opacity = Math.max(0, 1 - Math.max(0, raw - 0.78) / 0.22);
+        card.style.setProperty('--exit-y', (-132 * eased) + 'vh');
+        card.style.setProperty('--exit-rotation', exitRotation + 'deg');
+        card.style.setProperty('--exit-scale', String(1 - 0.035 * eased));
+        card.style.opacity = String(opacity);
+        card.style.pointerEvents = raw > 0.9 ? 'none' : 'auto';
+        card.setAttribute('aria-hidden', raw > 0.98 ? 'true' : 'false');
       });
     };
-    peopleStacks.forEach(function (stack, index) {
-      if (!stack.querySelector('.profile-card')) return;
-      stack.addEventListener('mouseenter', function () {
-        activeStack = index;
-        updatePeopleDeck();
-      });
-      stack.addEventListener('click', function () {
-        activeStack = index;
-        updatePeopleDeck();
-      });
+    stack.addEventListener('mouseleave', function () {
+      apply(0);
     });
-    updatePeopleDeck();
-    window.addEventListener('scroll', updatePeopleDeck, { passive: true });
-    window.addEventListener('resize', updatePeopleDeck);
-  }
+    stack.addEventListener('wheel', function (event) {
+      if (window.matchMedia('(max-width: 1050px)').matches) return;
+      if (Math.abs(event.deltaY) < 1) return;
+      var direction = event.deltaY > 0 ? 1 : -1;
+      if ((direction > 0 && progress >= maxProgress) || (direction < 0 && progress <= 0)) {
+        return;
+      }
+      event.preventDefault();
+      var step = Math.max(-0.45, Math.min(0.45, event.deltaY * 0.0025));
+      apply(progress + step);
+    }, { passive: false });
+    apply(0);
+  });
 
   /* ---------- Event item poster preview ---------- */
   var eventPoster = document.getElementById('event-poster-preview');

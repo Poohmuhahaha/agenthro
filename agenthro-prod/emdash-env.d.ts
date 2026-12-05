@@ -97,6 +97,10 @@ export interface Project {
   slug: string | null;
   status: string;
   title: string;
+  research_theme?: "Attribution" | "Attachment" | "Authority" | "Adaptation";
+  format?: "Physical" | "Digital";
+  summary?: string;
+  links?: { "label": string; "url"?: string | null }[];
   url?: string;
   background?: string;
   hide_title?: boolean;

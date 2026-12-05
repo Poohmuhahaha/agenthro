@@ -34,6 +34,17 @@ const { entries: publicationEntries, cacheHint: publicationsHint } =
 
 if (Astro.cache?.enabled) Astro.cache.set(publicationsHint);
 
+const { entries: workEntries, cacheHint: worksHint } = await getEmDashCollection(
+	"projects",
+	{
+		status: "published",
+		where: { research_theme: theme.data.title },
+		limit: 100,
+	},
+);
+
+if (Astro.cache?.enabled) Astro.cache.set(worksHint);
+
 const themes = [...themeEntries].sort(
 	(a, b) => (a.data.sort ?? 0) - (b.data.sort ?? 0),
 );
@@ -43,6 +54,23 @@ const publications = [...publicationEntries].sort((a, b) => {
 	if (bySort !== 0) return bySort;
 	return (Number(b.data.year) || 0) - (Number(a.data.year) || 0);
 });
+
+const works = [...workEntries].sort(
+	(a, b) => (a.data.sort ?? 0) - (b.data.sort ?? 0),
+);
+
+const workGroups = [
+	{
+		key: "physical",
+		label: "Physical",
+		items: works.filter((project) => project.data.format === "Physical"),
+	},
+	{
+		key: "digital",
+		label: "Digital",
+		items: works.filter((project) => project.data.format === "Digital"),
+	},
+].filter((group) => group.items.length > 0);
 
 const title = `${theme.data.title} — AGENTHRO`;
 const description = theme.data.description ?? undefined;
@@ -60,6 +88,76 @@ const canonical = new URL(themePath(theme.id), Astro.url.origin).toString();
 			<h1 id="theme-title" class="sr-only">{theme.data.title}</h1>
 
 			<ThemeCards themes={themes} activeSlug={theme.id} />
+
+			{workGroups.length > 0 && (
+				<section class="theme-works" aria-labelledby="theme-works-title">
+					<h2 class="theme-pubs-title" id="theme-works-title" data-i18n="works.title">
+						Selected Works
+					</h2>
+					<div class="theme-works-grid">
+						{workGroups.map((group) => (
+							<section class="theme-works-group">
+								<h3 class="eyebrow" data-i18n={`works.${group.key}`}>
+									{group.label}
+								</h3>
+								<ul class="theme-works-list">
+									{group.items.map((project) => {
+										const title = project.data.title.replace(/\n/g, " ");
+										const links = (project.data.links ?? []).filter(
+											(link) => link.url,
+										);
+										return (
+											<li class="theme-work">
+												<div class="theme-work-head">
+													{project.data.coming_soon || !project.data.url ? (
+														<span class="theme-work-title">{title}</span>
+													) : (
+														<a
+															class="theme-work-title"
+															href={project.data.url}
+															target="_blank"
+															rel="noopener noreferrer"
+														>
+															{title}
+														</a>
+													)}
+													{project.data.coming_soon && (
+														<span class="meta" data-i18n="projects.soon">
+															Coming soon
+														</span>
+													)}
+												</div>
+												{project.data.summary && (
+													<p class="theme-work-summary">
+														{project.data.summary}
+													</p>
+												)}
+												{links.length > 0 && (
+													<ul class="theme-work-links">
+														{links.map((link) =>
+															link.url ? (
+																<li>
+																	<a
+																		href={link.url}
+																		target="_blank"
+																		rel="noopener noreferrer"
+																	>
+																		{link.label}
+																	</a>
+																</li>
+															) : null,
+														)}
+													</ul>
+												)}
+											</li>
+										);
+									})}
+								</ul>
+							</section>
+						))}
+					</div>
+				</section>
+			)}
 
 			<div class="theme-pubs">
 				<h2 class="theme-pubs-title" data-i18n="publications.heading">Publications</h2>
