@@ -33,6 +33,10 @@ npm run deploy       # build + wrangler deploy
 
 Copy `.env.example` to `.env` for local values. Do not commit `.env`.
 
+## Managing content with AI
+
+You can add or edit CMS content without the admin UI by using an AI assistant with the EmDash CLI or the site's MCP server. See [docs/ai-content.md](docs/ai-content.md) for setup, prompts, schema reference, and safety notes.
+
 ## Homepage 3D hero
 
 The hero is an animated 3D scene with a translucent glass bust, procedural flowers, floating petals, clouds and light. It replaces the previous hero image; there is no image fallback or fade-in on the hero.
