@@ -1,6 +1,11 @@
 /* ---------- Research theme pages (4A) ---------- */
 .theme-index {
-  padding-block: var(--ag-space-12) var(--ag-space-24);
+  padding-block: 132px var(--ag-space-24);
+}
+@media (max-width: 767px) {
+  .theme-index {
+    padding-block-start: 104px;
+  }
 }
 .theme-index > .container {
   display: grid;
