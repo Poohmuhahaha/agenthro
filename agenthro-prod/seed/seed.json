@@ -244,6 +244,95 @@
 			]
 		},
 		{
+			"slug": "publications",
+			"label": "Publications",
+			"labelSingular": "Publication",
+			"description": "Papers, memos, and reports listed on the 4A research theme pages.",
+			"routable": false,
+			"supports": [
+				"drafts",
+				"revisions",
+				"preview",
+				"search"
+			],
+			"admin": {
+				"listColumns": [
+					"title",
+					"authors",
+					"year"
+				],
+				"quickCreate": true
+			},
+			"fields": [
+				{
+					"slug": "title",
+					"label": "Title",
+					"type": "string",
+					"required": true,
+					"searchable": true
+				},
+				{
+					"slug": "authors",
+					"label": "Authors",
+					"type": "string",
+					"searchable": true
+				},
+				{
+					"slug": "publication_type",
+					"label": "Publication type",
+					"type": "select",
+					"defaultValue": "Academic Paper",
+					"validation": {
+						"options": [
+							"White Paper/Memo",
+							"Academic Paper",
+							"Conference Proceedings",
+							"Journal Article",
+							"Technical Report",
+							"Preprint",
+							"Book Chapter",
+							"Other"
+						]
+					}
+				},
+				{
+					"slug": "venue",
+					"label": "Venue / Publisher",
+					"type": "string"
+				},
+				{
+					"slug": "year",
+					"label": "Year",
+					"type": "integer"
+				},
+				{
+					"slug": "cover",
+					"label": "Cover image",
+					"type": "image"
+				},
+				{
+					"slug": "pdf_file",
+					"label": "PDF file",
+					"type": "file",
+					"validation": {
+						"allowedMimeTypes": [
+							"application/pdf"
+						]
+					}
+				},
+				{
+					"slug": "external_url",
+					"label": "External link",
+					"type": "url"
+				},
+				{
+					"slug": "sort",
+					"label": "Sort order",
+					"type": "integer"
+				}
+			]
+		},
+		{
 			"slug": "services",
 			"label": "Services",
 			"labelSingular": "Service",
@@ -622,6 +711,33 @@
 				{
 					"slug": "creativity",
 					"label": "Creativity"
+				}
+			]
+		},
+		{
+			"name": "research_theme",
+			"label": "Research Themes",
+			"labelSingular": "Research Theme",
+			"hierarchical": false,
+			"collections": [
+				"publications"
+			],
+			"terms": [
+				{
+					"slug": "attribution",
+					"label": "Attribution"
+				},
+				{
+					"slug": "attachment",
+					"label": "Attachment"
+				},
+				{
+					"slug": "authority",
+					"label": "Authority"
+				},
+				{
+					"slug": "adaptation",
+					"label": "Adaptation"
 				}
 			]
 		}

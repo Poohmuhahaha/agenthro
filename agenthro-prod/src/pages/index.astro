@@ -1,6 +1,7 @@
 ---
 import { getEmDashCollection } from "emdash";
 import AgenthroLayout from "../layouts/AgenthroLayout.astro";
+import ThemeCards from "../components/ThemeCards.astro";
 
 const [
 	sectionsResult,
@@ -64,6 +65,19 @@ const sponsorTiers = [...tiersResult.entries].sort(bySort);
 const sponsorEntries = [...sponsorsResult.entries].sort(bySort);
 const people = [...peopleResult.entries].sort(bySort);
 const principles = [...principlesResult.entries].sort(bySort);
+
+const roleOptions = Array.from(
+	new Set(
+		people
+			.map((person) => (person.data.role ?? "").trim())
+			.filter(Boolean),
+	),
+);
+
+const roleLabel = (role: string) =>
+	role
+		.toLowerCase()
+		.replace(/\b\w/g, (character) => character.toUpperCase());
 
 function imageUrl(
 	image: string | { src?: string; id?: string; meta?: Record<string, unknown> } | null | undefined,
@@ -259,16 +273,7 @@ const deckHeight = `calc(100dvh + ${Math.max(0, people.length - 1)} * 72dvh)`;
 				</p>
 			</header>
 
-			<ul class="four-a-strip" aria-label="Four research themes">
-				{themes.map((theme) => (
-					<li class="four-a-item" style={`--accent: ${theme.data.accent ?? "var(--ag-sky)"}`}>
-						<h3>{theme.data.title}</h3>
-						<p class="muted" data-i18n={theme.data.description_i18n || undefined}>
-							{theme.data.description}
-						</p>
-					</li>
-				))}
-			</ul>
+			<ThemeCards themes={themes} label="Four research themes" />
 		</div>
 	</section>
 
@@ -454,10 +459,42 @@ const deckHeight = `calc(100dvh + ${Math.max(0, people.length - 1)} * 72dvh)`;
 
 	<section class="section people-deck-section" id="people" aria-labelledby="people-title">
 		<div class="container">
-			<header class="section-head section-head--row">
+			<header
+				class:list={[
+					"people-header",
+					people.length === 0 && "people-header--no-filter",
+				]}
+			>
 				<h2 id="people-title" data-i18n="people.title">
 					{peopleSection?.title ?? "People"}
 				</h2>
+				{people.length > 0 && (
+					<div
+						class="people-filter"
+						role="group"
+						aria-label="Filter people by role"
+					>
+						<button
+							type="button"
+							class="people-filter-btn"
+							data-people-filter="all"
+							aria-pressed="true"
+							data-i18n="people.all"
+						>
+							All
+						</button>
+						{roleOptions.map((role) => (
+							<button
+								type="button"
+								class="people-filter-btn"
+								data-people-filter={role}
+								aria-pressed="false"
+							>
+								{roleLabel(role)}
+							</button>
+						))}
+					</div>
+				)}
 				<p class="muted head-aside" data-i18n="people.lede">
 					{peopleSection?.lede ?? "Researchers, advisors, engineers, and collaborators behind AGENTHRO."}
 				</p>
@@ -477,11 +514,13 @@ const deckHeight = `calc(100dvh + ${Math.max(0, people.length - 1)} * 72dvh)`;
 						const rotation = rotations[index % rotations.length];
 						const x = offsetsX[index % offsetsX.length];
 						const y = offsetsY[index % offsetsY.length];
-						const role = person.data.role ?? "";
+						const role = (person.data.role ?? "").trim();
 						const roleLines = role.split(/\s+/).filter(Boolean);
 						return (
 							<article
 								class="profile-card"
+								data-role={role}
+								data-deck-index={index}
 								style={`--card-index: ${index}; --card-rotation: ${rotation}deg; --card-x: ${x}%; --card-y: ${y}%;`}
 								aria-label={`${person.data.name}, ${role}`}
 							>

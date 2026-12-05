@@ -1,0 +1,42 @@
+---
+import { themePath } from "../utils/theme-path";
+
+interface ThemeEntry {
+	id: string;
+	data: {
+		title: string;
+		description?: string | null;
+		description_i18n?: string | null;
+		accent?: string | null;
+	};
+}
+
+interface Props {
+	themes: ThemeEntry[];
+	activeSlug?: string | null;
+	label?: string;
+}
+
+const { themes, activeSlug = null, label = "Research themes" } = Astro.props;
+---
+
+<ul class="four-a-strip" aria-label={label}>
+	{themes.map((theme) => {
+		const active = theme.id === activeSlug;
+		return (
+			<li>
+				<a
+					class:list={["four-a-item", active && "is-active"]}
+					href={themePath(theme.id)}
+					style={`--accent: ${theme.data.accent ?? "var(--ag-sky)"}`}
+					aria-current={active ? "page" : undefined}
+				>
+					<h3>{theme.data.title}</h3>
+					<p data-i18n={theme.data.description_i18n || undefined}>
+						{theme.data.description}
+					</p>
+				</a>
+			</li>
+		);
+	})}
+</ul>

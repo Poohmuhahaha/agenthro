@@ -1,0 +1,206 @@
+/* ---------- Research theme pages (4A) ---------- */
+.theme-index {
+  padding-block: var(--ag-space-12) var(--ag-space-24);
+}
+.theme-index > .container {
+  display: grid;
+  gap: var(--ag-space-12);
+}
+.theme-pubs {
+  display: grid;
+  gap: var(--ag-space-2);
+}
+.theme-pubs-title {
+  margin: 0;
+  font-family: var(--ag-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ag-link);
+}
+
+/* ---------- Publications table ---------- */
+.pub-list {
+  border-top: 1px solid var(--ag-border);
+}
+.pub-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.pub-col-cover { width: 104px; }
+.pub-col-title { width: 34%; }
+.pub-col-authors { width: 18%; }
+.pub-col-venue { width: 24%; }
+.pub-col-year { width: 80px; }
+.pub-col-download { width: 132px; }
+
+.pub-table th {
+  padding: var(--ag-space-3) var(--ag-space-4);
+  border-bottom: 1px solid var(--ag-border);
+  text-align: left;
+  font-family: var(--ag-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ag-text-muted);
+}
+.pub-table td {
+  padding: var(--ag-space-5) var(--ag-space-4);
+  border-bottom: 1px solid var(--ag-border);
+  vertical-align: middle;
+}
+.pub-table tbody tr {
+  transition: background-color var(--ag-motion-quick) ease-out;
+}
+.pub-table tbody tr:hover {
+  background: color-mix(in srgb, var(--ag-surface-muted) 55%, transparent);
+}
+
+.pub-cover-img,
+.pub-cover-ph {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--ag-radius-sm);
+}
+.pub-cover-img {
+  object-fit: cover;
+  border: 1px solid var(--ag-border);
+}
+.pub-cover-ph {
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--accent) 55%, var(--ag-ink));
+  background: color-mix(in srgb, var(--accent) 18%, var(--ag-surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--ag-border));
+}
+.pub-cover-ph svg {
+  width: 26px;
+  height: 26px;
+}
+
+.pub-title-text {
+  display: block;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.pub-authors,
+.pub-venue {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.pub-venue {
+  overflow-wrap: anywhere;
+}
+.pub-year {
+  font-family: var(--ag-font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.pub-download-link {
+  font-weight: 700;
+  font-size: 14px;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.pub-download-link:hover {
+  text-decoration-thickness: 2px;
+}
+.pub-mobile-label {
+  display: none;
+}
+
+/* ---------- Empty state ---------- */
+.pub-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--ag-space-2);
+  padding: var(--ag-space-16) var(--ag-space-6);
+  margin-top: var(--ag-space-2);
+  border: 1px dashed var(--ag-border);
+  border-radius: var(--ag-radius-lg);
+  background: var(--ag-surface);
+  text-align: center;
+}
+.pub-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: var(--ag-space-2);
+  border-radius: 50%;
+  color: color-mix(in srgb, var(--accent) 55%, var(--ag-ink));
+  background: color-mix(in srgb, var(--accent) 18%, var(--ag-surface));
+}
+.pub-empty-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.pub-empty-title {
+  font-weight: 700;
+  font-size: 18px;
+}
+.pub-empty-body {
+  max-width: 42ch;
+  color: var(--ag-text-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+@media (max-width: 899px) {
+  .pub-table thead,
+  .pub-table colgroup {
+    display: none;
+  }
+  .pub-table,
+  .pub-table tbody,
+  .pub-table tr,
+  .pub-table td {
+    display: block;
+    width: 100%;
+  }
+  .pub-table tbody tr {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    column-gap: var(--ag-space-4);
+    width: 100%;
+    padding: var(--ag-space-5) 0;
+    border-bottom: 1px solid var(--ag-border);
+  }
+  .pub-table td {
+    padding: 0;
+    border: 0;
+  }
+  .pub-cover {
+    grid-row: 1 / span 5;
+    width: auto;
+  }
+  .pub-cover-img,
+  .pub-cover-ph {
+    width: 72px;
+    height: 72px;
+  }
+  .pub-mobile-label {
+    display: block;
+    margin-top: var(--ag-space-2);
+    font-family: var(--ag-font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ag-text-muted);
+  }
+  .pub-title {
+    margin-bottom: 2px;
+  }
+  .pub-download {
+    margin-top: var(--ag-space-2);
+  }
+}

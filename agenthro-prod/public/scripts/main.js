@@ -23,6 +23,16 @@
     'theme.attachment': 'ความสัมพันธ์ ความไว้วางใจ และความผูกพัน อาจก่อตัวขึ้นระหว่างคนกับเอเจนต์อย่างไร',
     'theme.authority': 'การตัดสินใจและการควบคุมถูกมอบหมาย แบ่งปัน หรือดึงกลับคืนมาอย่างไร',
     'theme.adaptation': 'ผู้คนและระบบเปลี่ยนแปลงไปด้วยกันตามกาลเวลาอย่างไร',
+    'publications.heading': 'ผลงานตีพิมพ์',
+    'publications.title': 'ชื่อผลงาน',
+    'publications.authors': 'ผู้เขียน',
+    'publications.venue': 'แหล่งเผยแพร่',
+    'publications.year': 'ปี',
+    'publications.download': 'ดาวน์โหลด PDF',
+    'publications.cover': 'ภาพ',
+    'publications.caption': 'ผลงานตีพิมพ์',
+    'publications.emptyTitle': 'ยังไม่มีผลงานตีพิมพ์',
+    'publications.emptyBody': 'ผลงานตีพิมพ์และรายงานของหัวข้อนี้จะแสดงที่นี่',
     'works.title': 'ผลงานคัดสรร', 'works.lede': 'ต้นแบบเชิงกายภาพและดิจิทัลในประเด็นวิจัยทั้ง 4A',
     'works.cap1': 'ผลงาน', 'works.cap2': 'คัดสรร',
     'works.physical': 'กายภาพ (Physical)', 'works.digital': 'ดิจิทัล (Digital)',
@@ -328,6 +338,7 @@
   var cardStack = document.getElementById('people-card-stack');
   if (cardStack) {
     var deckCards = Array.prototype.slice.call(cardStack.querySelectorAll('.profile-card'));
+    var visibleDeckCards = deckCards.slice();
     var deckRaf = 0;
     var updateDeckCards = function () {
       deckRaf = 0;
@@ -336,7 +347,7 @@
       if (step <= 0) return;
       var scrollProgress = Math.max(0, window.scrollY - stackTop) / step;
       var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      deckCards.forEach(function (card, index) {
+      visibleDeckCards.forEach(function (card, index) {
         var rawProgress = Math.min(1, Math.max(0, scrollProgress - index));
         var progress = reduceMotion ? (rawProgress >= 0.5 ? 1 : 0) : rawProgress;
         var easedProgress = progress * progress * (3 - 2 * progress);
@@ -354,6 +365,41 @@
       if (deckRaf) return;
       deckRaf = window.requestAnimationFrame(updateDeckCards);
     };
+    var applyPeopleFilter = function (role) {
+      visibleDeckCards = [];
+      deckCards.forEach(function (card) {
+        var matches = role === 'all' || card.getAttribute('data-role') === role;
+        card.hidden = !matches;
+        if (matches) {
+          card.style.opacity = '';
+          card.style.pointerEvents = '';
+          card.removeAttribute('aria-hidden');
+          visibleDeckCards.push(card);
+        }
+      });
+      visibleDeckCards.forEach(function (card, index) {
+        card.style.setProperty('--card-index', String(index));
+      });
+      var visibleCount = Math.max(1, visibleDeckCards.length);
+      cardStack.style.height = visibleCount <= 1
+        ? '100dvh'
+        : 'calc(100dvh + ' + (visibleCount - 1) + ' * 72dvh)';
+      scheduleDeckUpdate();
+    };
+    var peopleFilter = document.querySelector('.people-filter');
+    if (peopleFilter) {
+      var filterButtons = Array.prototype.slice.call(
+        peopleFilter.querySelectorAll('[data-people-filter]')
+      );
+      filterButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          filterButtons.forEach(function (other) {
+            other.setAttribute('aria-pressed', String(other === button));
+          });
+          applyPeopleFilter(button.getAttribute('data-people-filter') || 'all');
+        });
+      });
+    }
     updateDeckCards();
     window.addEventListener('scroll', scheduleDeckUpdate, { passive: true });
     window.addEventListener('resize', scheduleDeckUpdate);

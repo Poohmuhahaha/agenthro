@@ -1,0 +1,70 @@
+---
+import { decodeSlug, getEmDashCollection } from "emdash";
+import AgenthroLayout from "../layouts/AgenthroLayout.astro";
+import ThemeCards from "../components/ThemeCards.astro";
+import PublicationTable from "../components/PublicationTable.astro";
+import { themePath } from "../utils/theme-path";
+import "../styles/agenthro/theme-page.css";
+
+const segment = decodeSlug(Astro.params.dimension)?.trim().toLowerCase();
+
+if (!segment) {
+	return Astro.rewrite("/404");
+}
+
+const { entries: themeEntries, cacheHint: themesHint } = await getEmDashCollection(
+	"research_themes",
+	{ limit: 100 },
+);
+
+if (Astro.cache?.enabled) Astro.cache.set(themesHint);
+
+const theme = themeEntries.find((entry) => entry.id.toLowerCase() === segment);
+
+if (!theme) {
+	return Astro.rewrite("/404");
+}
+
+const { entries: publicationEntries, cacheHint: publicationsHint } =
+	await getEmDashCollection("publications", {
+		status: "published",
+		where: { research_theme: theme.id },
+		limit: 200,
+	});
+
+if (Astro.cache?.enabled) Astro.cache.set(publicationsHint);
+
+const themes = [...themeEntries].sort(
+	(a, b) => (a.data.sort ?? 0) - (b.data.sort ?? 0),
+);
+
+const publications = [...publicationEntries].sort((a, b) => {
+	const bySort = (a.data.sort ?? 0) - (b.data.sort ?? 0);
+	if (bySort !== 0) return bySort;
+	return (Number(b.data.year) || 0) - (Number(a.data.year) || 0);
+});
+
+const title = `${theme.data.title} — AGENTHRO`;
+const description = theme.data.description ?? undefined;
+const canonical = new URL(themePath(theme.id), Astro.url.origin).toString();
+---
+
+<AgenthroLayout
+	title={title}
+	description={description}
+	canonical={canonical}
+	content={{ collection: "research_themes", id: theme.data.id, slug: theme.id }}
+>
+	<section class="section theme-index" aria-labelledby="theme-title">
+		<div class="container">
+			<h1 id="theme-title" class="sr-only">{theme.data.title}</h1>
+
+			<ThemeCards themes={themes} activeSlug={theme.id} />
+
+			<div class="theme-pubs">
+				<h2 class="theme-pubs-title" data-i18n="publications.heading">Publications</h2>
+				<PublicationTable entries={publications} accent={theme.data.accent} />
+			</div>
+		</div>
+	</section>
+</AgenthroLayout>

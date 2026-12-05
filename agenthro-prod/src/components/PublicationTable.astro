@@ -1,0 +1,177 @@
+---
+import type { FileValue, ImageValue } from "emdash";
+import { Image } from "emdash/ui";
+
+interface PublicationData {
+	title: string;
+	authors?: string | null;
+	venue?: string | null;
+	publication_type?: string | null;
+	year?: number | string | null;
+	cover?: ImageValue | string | null;
+	pdf_file?: FileValue | null;
+	external_url?: string | null;
+}
+
+interface Props {
+	entries: Array<{ id: string; data: PublicationData }>;
+	accent?: string | null;
+}
+
+const { entries, accent = "var(--ag-sky)" } = Astro.props;
+
+function fileUrl(file: FileValue | null | undefined): string | null {
+	if (!file) return null;
+	const storageKey =
+		typeof file.meta?.storageKey === "string" ? file.meta.storageKey : undefined;
+	if (storageKey) return `/_emdash/api/media/file/${storageKey}`;
+	if (file.provider === "external" && file.src) return file.src;
+	return file.url ?? file.src ?? null;
+}
+
+function downloadHref(data: PublicationData): string | null {
+	return fileUrl(data.pdf_file) ?? data.external_url ?? null;
+}
+
+function venueLabel(data: PublicationData): string | null {
+	return data.venue?.trim() || data.publication_type?.trim() || null;
+}
+---
+
+{entries.length === 0 ? (
+	<div class="pub-empty" style={`--accent: ${accent}`}>
+		<span class="pub-empty-icon" aria-hidden="true">
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.6"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			>
+				<path d="M7 3h7l4 4v14H7z"></path>
+				<path d="M14 3v4h4"></path>
+				<path d="M10 12h5M10 16h5"></path>
+			</svg>
+		</span>
+		<p class="pub-empty-title" data-i18n="publications.emptyTitle">No publications yet</p>
+		<p class="pub-empty-body" data-i18n="publications.emptyBody">
+			Published papers and reports for this theme will appear here.
+		</p>
+	</div>
+) : (
+	<div class="pub-list">
+		<table class="pub-table">
+			<caption class="sr-only" data-i18n="publications.caption">Publications</caption>
+			<colgroup>
+				<col class="pub-col-cover" />
+				<col class="pub-col-title" />
+				<col class="pub-col-authors" />
+				<col class="pub-col-venue" />
+				<col class="pub-col-year" />
+				<col class="pub-col-download" />
+			</colgroup>
+			<thead>
+				<tr>
+					<th scope="col">
+						<span class="sr-only" data-i18n="publications.cover">Cover</span>
+					</th>
+					<th scope="col" data-i18n="publications.title">Title</th>
+					<th scope="col" data-i18n="publications.authors">Authors</th>
+					<th scope="col" data-i18n="publications.venue">Venue / Type</th>
+					<th scope="col" data-i18n="publications.year">Year</th>
+					<th scope="col">
+						<span class="sr-only" data-i18n="publications.download">Download</span>
+					</th>
+				</tr>
+			</thead>
+			<tbody>
+				{entries.map((entry) => {
+					const data = entry.data;
+					const href = downloadHref(data);
+					const venue = venueLabel(data);
+					return (
+						<tr>
+							<td class="pub-cover">
+								{data.cover ? (
+									<Image
+										image={data.cover}
+										alt=""
+										width={80}
+										height={80}
+										class="pub-cover-img"
+									/>
+								) : (
+									<span
+										class="pub-cover-ph"
+										style={`--accent: ${accent}`}
+										aria-hidden="true"
+									>
+										<svg
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="1.6"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+										>
+											<path d="M7 3h7l4 4v14H7z"></path>
+											<path d="M14 3v4h4"></path>
+											<path d="M10 12h5M10 16h5"></path>
+										</svg>
+									</span>
+								)}
+							</td>
+							<td class="pub-title">
+								<span class="pub-title-text">{data.title}</span>
+							</td>
+							<td class="pub-authors">
+								{data.authors && (
+									<>
+										<span class="pub-mobile-label" data-i18n="publications.authors">
+											Authors
+										</span>
+										<span>{data.authors}</span>
+									</>
+								)}
+							</td>
+							<td class="pub-venue">
+								{venue && (
+									<>
+										<span class="pub-mobile-label" data-i18n="publications.venue">
+											Venue / Type
+										</span>
+										<span>{venue}</span>
+									</>
+								)}
+							</td>
+							<td class="pub-year">
+								{data.year != null && data.year !== "" && (
+									<>
+										<span class="pub-mobile-label" data-i18n="publications.year">
+											Year
+										</span>
+										<span>{data.year}</span>
+									</>
+								)}
+							</td>
+							<td class="pub-download">
+								{href && (
+									<a
+										class="pub-download-link"
+										href={href}
+										target="_blank"
+										rel="noopener noreferrer"
+									>
+										<span data-i18n="publications.download">Download PDF</span>
+										<span class="sr-only">: {data.title}</span>
+									</a>
+								)}
+							</td>
+						</tr>
+					);
+				})}
+			</tbody>
+		</table>
+	</div>
+)}

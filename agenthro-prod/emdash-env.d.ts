@@ -111,6 +111,27 @@ export interface Project {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface Publication {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  authors?: string;
+  publication_type?: "White Paper/Memo" | "Academic Paper" | "Conference Proceedings" | "Journal Article" | "Technical Report" | "Preprint" | "Book Chapter" | "Other";
+  venue?: string;
+  year?: number;
+  cover?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown>; darkVariant?: { id: string; src?: string; alt?: string; caption?: string; width?: number; height?: number; filename?: string; mimeType?: string; blurhash?: string; dominantColor?: string; focalX?: number; focalY?: number; provider?: string; previewUrl?: string; meta?: Record<string, unknown> } };
+  pdf_file?: { id: string; url?: string; src?: string; filename?: string; mimeType?: string; size?: number; provider?: string; meta?: Record<string, unknown> };
+  external_url?: string;
+  sort?: number;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface ResearchTheme {
   id: string;
   slug: string | null;
@@ -222,6 +243,7 @@ declare module "emdash" {
     people: People;
     posts: Post;
     projects: Project;
+    publications: Publication;
     research_themes: ResearchTheme;
     sections: Section;
     services: Service;
