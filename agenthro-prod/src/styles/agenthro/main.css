@@ -1190,20 +1190,34 @@ a.four-a-item.is-active:hover {
     overflow: visible;
   }
   .people-stack-stage {
-    display: grid;
-    gap: var(--ag-space-5);
+    display: flex;
+    gap: var(--ag-space-4);
     aspect-ratio: auto;
+    padding-bottom: var(--ag-space-2);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .people-stack-stage::-webkit-scrollbar {
+    display: none;
   }
   .profile-card {
     position: relative;
     inset: auto;
-    width: 100%;
+    flex: 0 0 88%;
+    width: 88%;
     height: auto;
     aspect-ratio: 1087.04 / 651.75;
     transform: none !important;
     opacity: 1 !important;
+    scroll-snap-align: start;
     transition: none;
     will-change: auto;
+  }
+  .profile-card .role {
+    font-size: clamp(18px, 6.2cqw, 24px);
   }
   .people-stack-empty { aspect-ratio: 1087.04 / 651.75; }
 }
