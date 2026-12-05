@@ -983,7 +983,7 @@ a.four-a-item.is-active:hover {
 
 /* ---------- People (Hover-Wheel Card Stacks) ---------- */
 .people-section {
-  overflow-x: clip;
+  overflow: visible;
   padding-bottom: var(--ag-space-24);
 }
 .people-header {
@@ -1013,7 +1013,7 @@ a.four-a-item.is-active:hover {
   max-width: 1680px;
   margin-inline: auto;
   padding-bottom: 64px;
-  overflow: clip;
+  overflow: visible;
 }
 .people-stack { min-width: 0; }
 .people-stack-title {
