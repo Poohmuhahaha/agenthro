@@ -58,7 +58,7 @@
     'logos.affiliation': 'เครือข่ายความร่วมมือด้านการวิจัย',
     'projects.soon': 'เร็ว ๆ นี้',
     'people.title': 'ทีมงาน', 'people.lede': 'นักวิจัย ที่ปรึกษา วิศวกร และผู้ร่วมงานเบื้องหลัง AGENTHRO',
-    'people.all': 'ทั้งหมด',
+    'people.empty': 'ยังไม่มีสมาชิก',
     'join.wanna': 'อยากร่วมทีมกับเราไหม?',
     'join.click': 'คลิกที่นี่',
     'about.eyebrow': 'เกี่ยวกับเรา',
@@ -334,76 +334,64 @@
     }
   }
 
-  /* ---------- People stacked card deck (scroll-driven peel) ---------- */
-  var cardStack = document.getElementById('people-card-stack');
-  if (cardStack) {
-    var deckCards = Array.prototype.slice.call(cardStack.querySelectorAll('.profile-card'));
-    var visibleDeckCards = deckCards.filter(function (card) { return !card.hidden; });
-    var deckRaf = 0;
-    var updateDeckCards = function () {
-      deckRaf = 0;
-      var stackTop = cardStack.getBoundingClientRect().top + window.scrollY;
-      var step = window.innerHeight * 0.72;
-      if (step <= 0) return;
-      var scrollProgress = Math.max(0, window.scrollY - stackTop) / step;
-      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      visibleDeckCards.forEach(function (card, index) {
-        var rawProgress = Math.min(1, Math.max(0, scrollProgress - index));
-        var progress = reduceMotion ? (rawProgress >= 0.5 ? 1 : 0) : rawProgress;
-        var easedProgress = progress * progress * (3 - 2 * progress);
-        var exitRotation = index % 2 === 0 ? -7 * easedProgress : 7 * easedProgress;
-        var opacity = Math.max(0, 1 - Math.max(0, progress - 0.78) / 0.22);
-        card.style.setProperty('--exit-y', (-132 * easedProgress) + 'vh');
-        card.style.setProperty('--exit-rotation', exitRotation + 'deg');
-        card.style.setProperty('--exit-scale', String(1 - 0.035 * easedProgress));
-        card.style.opacity = String(opacity);
-        card.style.pointerEvents = progress > 0.9 ? 'none' : 'auto';
-        card.setAttribute('aria-hidden', progress > 0.98 ? 'true' : 'false');
+  /* ---------- People hover-to-scroll card stacks ---------- */
+  var peopleStacks = Array.prototype.slice.call(document.querySelectorAll('[data-people-stack]'));
+  var peopleReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  peopleStacks.forEach(function (stack) {
+    var cards = Array.prototype.slice.call(stack.querySelectorAll('.profile-card'));
+    if (cards.length === 0) return;
+    var active = 0;
+    var timer = 0;
+    var busy = false;
+    var setDepth = function (card, depth) {
+      card.setAttribute('data-depth', String(Math.min(depth, 3)));
+    };
+    var applyDepths = function () {
+      cards.forEach(function (card, index) {
+        setDepth(card, (index - active + cards.length) % cards.length);
       });
     };
-    var scheduleDeckUpdate = function () {
-      if (deckRaf) return;
-      deckRaf = window.requestAnimationFrame(updateDeckCards);
-    };
-    var applyPeopleFilter = function (group) {
-      visibleDeckCards = [];
-      deckCards.forEach(function (card) {
-        var matches = card.getAttribute('data-people-group') === group;
-        card.hidden = !matches;
-        if (matches) {
-          card.style.opacity = '';
-          card.style.pointerEvents = '';
-          card.removeAttribute('aria-hidden');
-          visibleDeckCards.push(card);
-        }
+    var advance = function () {
+      if (cards.length < 2 || busy) return;
+      busy = true;
+      var front = cards[active];
+      front.classList.add('is-leaving');
+      active = (active + 1) % cards.length;
+      cards.forEach(function (card, index) {
+        if (card === front) return;
+        setDepth(card, (index - active + cards.length) % cards.length);
       });
-      visibleDeckCards.forEach(function (card, index) {
-        card.style.setProperty('--card-index', String(index));
-      });
-      var visibleCount = Math.max(1, visibleDeckCards.length);
-      cardStack.style.height = visibleCount <= 1
-        ? '100dvh'
-        : 'calc(100dvh + ' + (visibleCount - 1) + ' * 72dvh)';
-      scheduleDeckUpdate();
-    };
-    var peopleFilter = document.querySelector('.people-filter');
-    if (peopleFilter) {
-      var filterButtons = Array.prototype.slice.call(
-        peopleFilter.querySelectorAll('[data-people-filter]')
-      );
-      filterButtons.forEach(function (button) {
-        button.addEventListener('click', function () {
-          filterButtons.forEach(function (other) {
-            other.setAttribute('aria-pressed', String(other === button));
+      window.setTimeout(function () {
+        front.classList.remove('is-leaving');
+        front.classList.add('is-resetting');
+        setDepth(front, (cards.indexOf(front) - active + cards.length) % cards.length);
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            front.classList.remove('is-resetting');
           });
-          applyPeopleFilter(button.getAttribute('data-people-filter') || '');
         });
-      });
+        busy = false;
+      }, 420);
+    };
+    var stop = function () {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = 0;
+      }
+    };
+    var start = function () {
+      if (peopleReduceMotion) return;
+      stop();
+      timer = window.setInterval(advance, 1400);
+    };
+    if (cards.length > 1) {
+      stack.addEventListener('mouseenter', start);
+      stack.addEventListener('mouseleave', stop);
     }
-    updateDeckCards();
-    window.addEventListener('scroll', scheduleDeckUpdate, { passive: true });
-    window.addEventListener('resize', scheduleDeckUpdate);
-  }
+    var stage = stack.querySelector('.people-stack-stage');
+    if (stage) stage.addEventListener('click', advance);
+    applyDepths();
+  });
 
   /* ---------- Event item poster preview ---------- */
   var eventPoster = document.getElementById('event-poster-preview');

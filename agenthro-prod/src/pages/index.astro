@@ -68,27 +68,28 @@ const principles = [...principlesResult.entries].sort(bySort);
 
 const peopleGroups = [
 	{
-		id: "director-advisor",
-		label: "Director & Advisor",
-		roles: ["DIRECTOR", "ADVISOR"],
+		id: "manager",
+		label: "Manager",
+		roles: ["DIRECTOR", "ADVISOR", "MANAGER", "MANAGEMENT", "LEAD"],
 	},
 	{
-		id: "researcher",
-		label: "Researcher",
-		roles: ["RESEARCHER", "RESEARCH AFFILIATE"],
+		id: "scholarship-researchers",
+		label: "Scholarship Researchers",
+		roles: ["RESEARCHER", "SCHOLARSHIP RESEARCHER", "RESEARCH SCIENTIST"],
+	},
+	{
+		id: "research-affiliate",
+		label: "Research Affiliate",
+		roles: ["RESEARCH AFFILIATE", "AFFILIATE"],
 	},
 ];
 
-const roleGroup = (role: string) =>
-	peopleGroups.find((group) => group.roles.includes(role.trim().toUpperCase()));
-
-const availableGroups = peopleGroups.filter((group) =>
-	people.some((person) =>
+const peopleByGroup = peopleGroups.map((group) => ({
+	...group,
+	members: people.filter((person) =>
 		group.roles.includes((person.data.role ?? "").trim().toUpperCase()),
 	),
-);
-
-const initialGroup = availableGroups[0] ?? null;
+}));
 
 function imageUrl(
 	image: string | { src?: string; id?: string; meta?: Record<string, unknown> } | null | undefined,
@@ -120,22 +121,11 @@ const projectData = projects.map((project) => ({
 	coming_soon: project.data.coming_soon ?? false,
 }));
 
-const rotations = [-1.5, 4, -4, 6, -6, 8, -8, 5, -5, 9, -9, 2.5];
-const offsetsX = [0, 2, -2.3, 2.2, -2.8, 3, -3, 1.8, -1.7, 0.8, -0.9, 2];
-const offsetsY = [-4, 3, 4.6, -1.2, 0.9, 2.6, 4.9, 7.2, 8.2, 7.1, 9.5, 11.4];
-
 const leadSponsors = sponsorEntries.filter((entry) => entry.data.tier === "lead");
 const heroPartners = leadSponsors.filter((entry) => entry.data.logo_class !== "agenthro");
 const vipSponsors = sponsorEntries.filter((entry) => entry.data.tier === "vip");
 const importantSponsors = sponsorEntries.filter((entry) => entry.data.tier === "important");
 const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier === "affiliation");
-
-const initialPeopleCount = initialGroup
-	? people.filter((person) =>
-			initialGroup.roles.includes((person.data.role ?? "").trim().toUpperCase()),
-		).length
-	: people.length;
-const deckHeight = `calc(100dvh + ${Math.max(0, initialPeopleCount - 1)} * 72dvh)`;
 ---
 
 <AgenthroLayout
@@ -473,102 +463,93 @@ const deckHeight = `calc(100dvh + ${Math.max(0, initialPeopleCount - 1)} * 72dvh
 		</div>
 	</section>
 
-	<section class="section people-deck-section" id="people" aria-labelledby="people-title">
+	<section class="section people-section" id="people" aria-labelledby="people-title">
 		<div class="container">
-			<header
-				class:list={[
-					"people-header",
-					people.length === 0 && "people-header--no-filter",
-				]}
-			>
+			<header class="people-header">
 				<h2 id="people-title" data-i18n="people.title">
 					{peopleSection?.title ?? "People"}
 				</h2>
-				{availableGroups.length > 0 && (
-					<div
-						class="people-filter"
-						role="group"
-						aria-label="Filter people by group"
-					>
-						{availableGroups.map((group, index) => (
-							<button
-								type="button"
-								class="people-filter-btn"
-								data-people-filter={group.id}
-								aria-pressed={index === 0 ? "true" : "false"}
-							>
-								{group.label}
-							</button>
-						))}
-					</div>
-				)}
 				<p class="muted head-aside" data-i18n="people.lede">
 					{peopleSection?.lede ?? "Researchers, advisors, engineers, and collaborators behind AGENTHRO."}
 				</p>
 			</header>
-		</div>
 
-		{people.length > 0 && (
-			<div
-				class="card-stack"
-				id="people-card-stack"
-				style={`height: ${deckHeight};`}
-				aria-label="Agenthro people"
-			>
-				<div class="deck-viewport">
-					{people.map((person, index) => {
-						const portrait = imageUrl(person.data.portrait);
-						const rotation = rotations[index % rotations.length];
-						const x = offsetsX[index % offsetsX.length];
-						const y = offsetsY[index % offsetsY.length];
-						const role = (person.data.role ?? "").trim();
-						const roleLines = role.split(/\s+/).filter(Boolean);
-						const group = roleGroup(role);
-						return (
-							<article
-								class="profile-card"
-								data-people-group={group?.id ?? ""}
-								hidden={initialGroup !== null && group?.id !== initialGroup.id}
-								style={`--card-index: ${index}; --card-rotation: ${rotation}deg; --card-x: ${x}%; --card-y: ${y}%;`}
-								aria-label={`${person.data.name}, ${role}`}
-							>
-								{portrait ? (
-									<div class="identity-panel has-portrait">
-										<img
-											class="portrait"
-											src={portrait}
-											alt={`Portrait of ${person.data.name}`}
-										/>
-									</div>
-								) : (
-									<div class="identity-panel">
-										<p class="initials">
-											{person.data.initials || initialsFor(person.data.name)}
-										</p>
-									</div>
-								)}
-								<div class="profile-content">
-									<h3>{person.data.name}</h3>
-									<p class="eyebrow">{person.data.eyebrow ?? "PEOPLE / AGENTHRO"}</p>
-									<p class:list={["role", person.data.role_multiline && "role-multiline"]}>
-										{person.data.role_multiline
-											? roleLines.map((line, lineIndex) => (
-													<>
-														{lineIndex > 0 && <br />}
-														{line}
-													</>
-												))
-											: role}
-									</p>
-									<p class="description">{person.data.description}</p>
-									<p class="footer">{person.data.footer}</p>
+			{people.length > 0 && (
+				<div class="people-stacks">
+					{peopleByGroup.map((group) => (
+						<section
+							class="people-stack"
+							data-people-stack
+							aria-labelledby={`people-group-${group.id}`}
+						>
+							<header class="people-stack-head">
+								<h3 id={`people-group-${group.id}`}>{group.label}</h3>
+								<span class="meta">{String(group.members.length).padStart(2, "0")}</span>
+							</header>
+
+							{group.members.length > 0 ? (
+								<div class="people-stack-stage">
+									{group.members.map((person, index) => {
+										const portrait = imageUrl(person.data.portrait);
+										const role = (person.data.role ?? "").trim();
+										const roleLines = role.split(/\s+/).filter(Boolean);
+										return (
+											<article
+												class="profile-card"
+												data-depth={Math.min(index, 3)}
+												aria-label={`${person.data.name}, ${role}`}
+											>
+												<div class:list={["profile-media", portrait && "has-portrait"]}>
+													{portrait ? (
+														<img
+															src={portrait}
+															alt={`Portrait of ${person.data.name}`}
+															loading="lazy"
+														/>
+													) : (
+														<p class="initials">
+															{person.data.initials || initialsFor(person.data.name)}
+														</p>
+													)}
+												</div>
+												<div class="profile-content">
+													<h4>{person.data.name}</h4>
+													<p class="eyebrow">
+														{person.data.eyebrow ?? "PEOPLE / AGENTHRO"}
+													</p>
+													<p
+														class:list={[
+															"role",
+															person.data.role_multiline && "role-multiline",
+														]}
+													>
+														{person.data.role_multiline
+															? roleLines.map((line, lineIndex) => (
+																	<>
+																		{lineIndex > 0 && <br />}
+																		{line}
+																	</>
+																))
+															: role}
+													</p>
+													<p class="description">{person.data.description}</p>
+													<p class="footer">{person.data.footer}</p>
+												</div>
+											</article>
+										);
+									})}
 								</div>
-							</article>
-						);
-					})}
+							) : (
+								<div class="people-stack-empty">
+									<span aria-hidden="true">+</span>
+									<p data-i18n="people.empty">No members yet</p>
+								</div>
+							)}
+						</section>
+					))}
 				</div>
-			</div>
-		)}
+			)}
+		</div>
 	</section>
 
 	<section class="wanna-join" id="join" aria-labelledby="join-title">
