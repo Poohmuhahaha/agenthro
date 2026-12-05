@@ -62,12 +62,14 @@ function publicationLinks(data: PublicationData): Array<{ label: string; url: st
 	return links;
 }
 
+const showCover = entries.some((entry) => Boolean(entry.data.cover));
 const showAuthors = entries.some((entry) => Boolean(entry.data.authors?.trim()));
 const showYear = entries.some(
 	(entry) => entry.data.year != null && entry.data.year !== "",
 );
 const tableClass = [
 	"pub-table",
+	!showCover && "pub-table--no-cover",
 	!showAuthors && "pub-table--no-authors",
 	!showYear && "pub-table--no-year",
 ]
@@ -77,20 +79,6 @@ const tableClass = [
 
 {entries.length === 0 ? (
 	<div class="pub-empty" style={`--accent: ${accent}`}>
-		<span class="pub-empty-icon" aria-hidden="true">
-			<svg
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="1.6"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-			>
-				<path d="M7 3h7l4 4v14H7z"></path>
-				<path d="M14 3v4h4"></path>
-				<path d="M10 12h5M10 16h5"></path>
-			</svg>
-		</span>
 		<p class="pub-empty-title" data-i18n="publications.emptyTitle">No publications yet</p>
 		<p class="pub-empty-body" data-i18n="publications.emptyBody">
 			Published works and papers for this theme will appear here.
@@ -101,7 +89,7 @@ const tableClass = [
 		<table class={tableClass}>
 			<caption class="sr-only" data-i18n="publications.caption">Publications</caption>
 			<colgroup>
-				<col class="pub-col-cover" />
+				{showCover && <col class="pub-col-cover" />}
 				<col class="pub-col-title" />
 				{showAuthors && <col class="pub-col-authors" />}
 				<col class="pub-col-venue" />
@@ -110,9 +98,11 @@ const tableClass = [
 			</colgroup>
 			<thead>
 				<tr>
-					<th scope="col">
-						<span class="sr-only" data-i18n="publications.cover">Cover</span>
-					</th>
+					{showCover && (
+						<th scope="col">
+							<span class="sr-only" data-i18n="publications.cover">Cover</span>
+						</th>
+					)}
 					<th scope="col" data-i18n="publications.title">Title</th>
 					{showAuthors && (
 						<th scope="col" data-i18n="publications.authors">Authors</th>
@@ -129,36 +119,19 @@ const tableClass = [
 					const type = typeLabel(data);
 					return (
 						<tr>
-							<td class="pub-cover">
-								{data.cover ? (
-									<Image
-										image={data.cover}
-										alt=""
-										width={80}
-										height={80}
-										class="pub-cover-img"
-									/>
-								) : (
-									<span
-										class="pub-cover-ph"
-										style={`--accent: ${accent}`}
-										aria-hidden="true"
-									>
-										<svg
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="1.6"
-											stroke-linecap="round"
-											stroke-linejoin="round"
-										>
-											<path d="M7 3h7l4 4v14H7z"></path>
-											<path d="M14 3v4h4"></path>
-											<path d="M10 12h5M10 16h5"></path>
-										</svg>
-									</span>
-								)}
-							</td>
+							{showCover && (
+								<td class="pub-cover">
+									{data.cover && (
+										<Image
+											image={data.cover}
+											alt=""
+											width={80}
+											height={80}
+											class="pub-cover-img"
+										/>
+									)}
+								</td>
+							)}
 							<td class="pub-title">
 								<span class="pub-title-text">{data.title}</span>
 								{data.summary && <p class="pub-summary">{data.summary}</p>}
