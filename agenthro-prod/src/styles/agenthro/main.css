@@ -1016,20 +1016,8 @@ a.four-a-item.is-active:hover {
   overflow: clip;
 }
 .people-stack { min-width: 0; }
-.people-stack-head {
-  position: relative;
-  z-index: 30;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--ag-space-3);
-  margin-bottom: var(--ag-space-4);
-  padding-bottom: var(--ag-space-2);
-  border-bottom: 1px solid var(--ag-border);
-  background: var(--ag-bg);
-}
-.people-stack-head h3 {
-  margin: 0;
+.people-stack-title {
+  margin: 0 0 var(--ag-space-4);
   font-family: var(--ag-font-mono);
   font-size: 12px;
   font-weight: 600;

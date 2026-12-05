@@ -27,79 +27,6 @@
 }
 
 
-/* ---------- Selected works ---------- */
-.theme-works {
-  display: grid;
-  gap: var(--ag-space-4);
-}
-.theme-works-title { margin: 0; }
-.theme-works-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ag-space-8);
-  align-items: start;
-}
-.theme-works-group {
-  display: grid;
-  gap: var(--ag-space-3);
-}
-.theme-works-group .eyebrow { margin-bottom: 0; }
-.theme-works-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--ag-border);
-}
-.theme-work {
-  padding: var(--ag-space-4) 0;
-  border-bottom: 1px solid var(--ag-border);
-}
-.theme-work-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--ag-space-2) var(--ag-space-3);
-}
-.theme-work-title {
-  color: var(--ag-text);
-  font-family: var(--ag-font-display);
-  font-size: clamp(18px, 1.6vw, 22px);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-  text-decoration: none;
-}
-a.theme-work-title:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.theme-work-summary {
-  margin-top: var(--ag-space-2);
-  color: var(--ag-text-muted);
-  font-size: 14px;
-  line-height: 1.5;
-}
-.theme-work-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ag-space-2) var(--ag-space-4);
-  margin-top: var(--ag-space-2);
-  padding: 0;
-  list-style: none;
-}
-.theme-work-links a {
-  font-family: var(--ag-font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-underline-offset: 3px;
-}
-@media (max-width: 899px) {
-  .theme-works-grid { grid-template-columns: 1fr; }
-}
-
 /* ---------- Publications table ---------- */
 .pub-list {
   border-top: 1px solid var(--ag-border);
@@ -114,7 +41,9 @@ a.theme-work-title:hover {
 .pub-col-authors { width: 18%; }
 .pub-col-venue { width: 24%; }
 .pub-col-year { width: 80px; }
-.pub-col-download { width: 132px; }
+.pub-col-links { width: 200px; }
+.pub-table--no-authors .pub-col-title { width: 48%; }
+.pub-table--no-year .pub-col-venue { width: 25%; }
 
 .pub-table th {
   padding: var(--ag-space-3) var(--ag-space-4);
@@ -168,6 +97,12 @@ a.theme-work-title:hover {
   font-size: 16px;
   line-height: 1.35;
 }
+.pub-summary {
+  margin-top: var(--ag-space-1);
+  color: var(--ag-text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
 .pub-authors,
 .pub-venue {
   font-weight: 600;
@@ -182,14 +117,27 @@ a.theme-work-title:hover {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-.pub-download-link {
-  font-weight: 700;
-  font-size: 14px;
-  text-underline-offset: 3px;
-  white-space: nowrap;
+.pub-links {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.pub-download-link:hover {
+.pub-links a {
+  font-family: var(--ag-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-underline-offset: 3px;
+}
+.pub-links a:hover {
   text-decoration-thickness: 2px;
+}
+.pub-no-links {
+  color: var(--ag-text-muted);
 }
 .pub-mobile-label {
   display: none;
@@ -279,7 +227,10 @@ a.theme-work-title:hover {
   .pub-title {
     margin-bottom: 2px;
   }
-  .pub-download {
+  .pub-links-cell {
     margin-top: var(--ag-space-2);
+  }
+  .pub-summary {
+    margin-top: 2px;
   }
 }

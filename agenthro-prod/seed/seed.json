@@ -179,58 +179,9 @@
 					"searchable": true
 				},
 				{
-					"slug": "research_theme",
-					"label": "Research Theme",
-					"type": "select",
-					"validation": {
-						"options": [
-							"Attribution",
-							"Attachment",
-							"Authority",
-							"Adaptation"
-						]
-					}
-				},
-				{
-					"slug": "format",
-					"label": "Format",
-					"type": "select",
-					"validation": {
-						"options": [
-							"Physical",
-							"Digital"
-						]
-					}
-				},
-				{
-					"slug": "summary",
-					"label": "Summary",
-					"type": "text"
-				},
-				{
 					"slug": "url",
 					"label": "Project URL",
 					"type": "url"
-				},
-				{
-					"slug": "links",
-					"label": "Related links",
-					"type": "repeater",
-					"validation": {
-						"subFields": [
-							{
-								"slug": "label",
-								"label": "Label",
-								"type": "string",
-								"required": true
-							},
-							{
-								"slug": "url",
-								"label": "URL",
-								"type": "url"
-							}
-						]
-					}
 				},
 				{
 					"slug": "cover",
@@ -336,6 +287,22 @@
 					}
 				},
 				{
+					"slug": "format",
+					"label": "Format",
+					"type": "select",
+					"validation": {
+						"options": [
+							"Physical",
+							"Digital"
+						]
+					}
+				},
+				{
+					"slug": "summary",
+					"label": "Summary",
+					"type": "text"
+				},
+				{
 					"slug": "authors",
 					"label": "Authors",
 					"type": "string",
@@ -388,6 +355,26 @@
 					"slug": "external_url",
 					"label": "External link",
 					"type": "url"
+				},
+				{
+					"slug": "links",
+					"label": "Related links",
+					"type": "repeater",
+					"validation": {
+						"subFields": [
+							{
+								"slug": "label",
+								"label": "Label",
+								"type": "string",
+								"required": true
+							},
+							{
+								"slug": "url",
+								"label": "URL",
+								"type": "url"
+							}
+						]
+					}
 				},
 				{
 					"slug": "sort",
@@ -2777,18 +2764,6 @@
 				"status": "published",
 				"data": {
 					"title": "OAT",
-					"research_theme": "Attribution",
-					"format": "Physical",
-					"links": [
-						{
-							"label": "GitHub",
-							"url": "https://github.com/taechasith/AnotherOAT"
-						},
-						{
-							"label": "YouTube",
-							"url": "https://youtube.com/shorts/NpFXmq9Q9bg?si=DPmf6GlCof9eFJ_i"
-						}
-					],
 					"url": "https://oat.creativelabth.com",
 					"background": "#ff684a",
 					"coming_soon": false,
@@ -2802,8 +2777,6 @@
 				"status": "published",
 				"data": {
 					"title": "PEITHO",
-					"research_theme": "Attribution",
-					"format": "Digital",
 					"url": "https://peitho.creativelabth.com",
 					"background": "#f5f2e9",
 					"coming_soon": false,
@@ -2817,8 +2790,6 @@
 				"status": "published",
 				"data": {
 					"title": "DANCE\nBATTLE",
-					"research_theme": "Attachment",
-					"format": "Physical",
 					"url": "https://cybernotsubin.fafromh0me.com/dance-battle",
 					"background": "#d7c5f4",
 					"coming_soon": false,
@@ -2832,14 +2803,6 @@
 				"status": "published",
 				"data": {
 					"title": "SUPERMAN\nSUIT",
-					"research_theme": "Attachment",
-					"format": "Digital",
-					"links": [
-						{
-							"label": "PDF",
-							"url": "https://drive.google.com/file/d/1jUfLf3lkxvdXBoy95WjIRxuxYqIiOSM1/view?usp=sharing"
-						}
-					],
 					"url": "https://spacechi.media.mit.edu/#:~:text=Superman%20Suit%3A%20A%20Photovoltaic%20Neuromuscular%20Safety%20Net%20for%20Off%2DWorld%20Habitats",
 					"background": "#f5ec94",
 					"coming_soon": false,
@@ -2853,8 +2816,6 @@
 				"status": "published",
 				"data": {
 					"title": "QAT\nATLAS",
-					"research_theme": "Authority",
-					"format": "Physical",
 					"url": "https://qatlas.creativelabth.com",
 					"background": "#173f91",
 					"coming_soon": false,
@@ -2868,14 +2829,6 @@
 				"status": "published",
 				"data": {
 					"title": "ROBO\nSONIC",
-					"research_theme": "Authority",
-					"format": "Digital",
-					"links": [
-						{
-							"label": "GitHub",
-							"url": "https://github.com/6710615151/Robosonic"
-						}
-					],
 					"url": "https://humanoid-th.tttracker.space/",
 					"background": "#f5f2e9",
 					"coming_soon": false,
@@ -2889,9 +2842,6 @@
 				"status": "published",
 				"data": {
 					"title": "ROOKAR",
-					"research_theme": "Adaptation",
-					"format": "Physical",
-					"summary": "ให้ธุรกิจรุกฆาต ด้วยรู้ค้า",
 					"url": "https://rookar.creativelabth.com",
 					"background": "#d8ef91",
 					"coming_soon": false,
@@ -2905,14 +2855,140 @@
 				"status": "published",
 				"data": {
 					"title": "AGENT\nRESOURCE",
-					"research_theme": "Adaptation",
-					"format": "Digital",
-					"summary": "Agent ที่เลือก Agent ให้เหมาะกับงานของคุณ",
 					"url": "",
 					"background": "#102c50",
 					"coming_soon": true,
 					"sort": 8,
 					"cover": "/assets/covers/project-agent-resource.svg"
+				}
+			}
+		],
+		"publications": [
+			{
+				"id": "publication-oat",
+				"slug": "oat",
+				"status": "published",
+				"data": {
+					"title": "OAT",
+					"research_theme": "Attribution",
+					"format": "Physical",
+					"publication_type": "Other",
+					"external_url": "https://oat.creativelabth.com",
+					"links": [
+						{
+							"label": "GitHub",
+							"url": "https://github.com/taechasith/AnotherOAT"
+						},
+						{
+							"label": "YouTube",
+							"url": "https://youtube.com/shorts/NpFXmq9Q9bg?si=DPmf6GlCof9eFJ_i"
+						}
+					],
+					"sort": 1
+				}
+			},
+			{
+				"id": "publication-peitho",
+				"slug": "peitho",
+				"status": "published",
+				"data": {
+					"title": "PEITHO",
+					"research_theme": "Attribution",
+					"format": "Digital",
+					"publication_type": "Other",
+					"external_url": "https://peitho.creativelabth.com",
+					"sort": 2
+				}
+			},
+			{
+				"id": "publication-dance-battle",
+				"slug": "dance-battle",
+				"status": "published",
+				"data": {
+					"title": "DANCE BATTLE",
+					"research_theme": "Attachment",
+					"format": "Physical",
+					"publication_type": "Other",
+					"external_url": "https://cybernotsubin.fafromh0me.com/dance-battle",
+					"sort": 3
+				}
+			},
+			{
+				"id": "publication-superman-suit",
+				"slug": "superman-suit",
+				"status": "published",
+				"data": {
+					"title": "SUPERMAN SUIT",
+					"research_theme": "Attachment",
+					"format": "Digital",
+					"publication_type": "Other",
+					"external_url": "https://spacechi.media.mit.edu/#:~:text=Superman%20Suit%3A%20A%20Photovoltaic%20Neuromuscular%20Safety%20Net%20for%20Off%2DWorld%20Habitats",
+					"links": [
+						{
+							"label": "PDF",
+							"url": "https://drive.google.com/file/d/1jUfLf3lkxvdXBoy95WjIRxuxYqIiOSM1/view?usp=sharing"
+						}
+					],
+					"sort": 4
+				}
+			},
+			{
+				"id": "publication-qat-atlas",
+				"slug": "qat-atlas",
+				"status": "published",
+				"data": {
+					"title": "QAT ATLAS",
+					"research_theme": "Authority",
+					"format": "Physical",
+					"publication_type": "Other",
+					"external_url": "https://qatlas.creativelabth.com",
+					"sort": 5
+				}
+			},
+			{
+				"id": "publication-robo-sonic",
+				"slug": "robo-sonic",
+				"status": "published",
+				"data": {
+					"title": "ROBO SONIC",
+					"research_theme": "Authority",
+					"format": "Digital",
+					"publication_type": "Other",
+					"external_url": "https://humanoid-th.tttracker.space/",
+					"links": [
+						{
+							"label": "GitHub",
+							"url": "https://github.com/6710615151/Robosonic"
+						}
+					],
+					"sort": 6
+				}
+			},
+			{
+				"id": "publication-rokar",
+				"slug": "rokar",
+				"status": "published",
+				"data": {
+					"title": "ROOKAR",
+					"research_theme": "Adaptation",
+					"format": "Physical",
+					"publication_type": "Other",
+					"summary": "ให้ธุรกิจรุกฆาต ด้วยรู้ค้า",
+					"external_url": "https://rookar.creativelabth.com",
+					"sort": 7
+				}
+			},
+			{
+				"id": "publication-agent-resource",
+				"slug": "agent-resource",
+				"status": "published",
+				"data": {
+					"title": "AGENT RESOURCE",
+					"research_theme": "Adaptation",
+					"format": "Digital",
+					"publication_type": "Other",
+					"summary": "Agent ที่เลือก Agent ให้เหมาะกับงานของคุณ",
+					"sort": 8
 				}
 			}
 		],

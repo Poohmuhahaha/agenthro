@@ -97,10 +97,6 @@ export interface Project {
   slug: string | null;
   status: string;
   title: string;
-  research_theme?: "Attribution" | "Attachment" | "Authority" | "Adaptation";
-  format?: "Physical" | "Digital";
-  summary?: string;
-  links?: { "label": string; "url"?: string | null }[];
   url?: string;
   background?: string;
   hide_title?: boolean;
@@ -121,6 +117,9 @@ export interface Publication {
   status: string;
   title: string;
   research_theme: "Attribution" | "Attachment" | "Authority" | "Adaptation";
+  format?: "Physical" | "Digital";
+  summary?: string;
+  links?: { "label": string; "url"?: string | null }[];
   authors?: string;
   publication_type?: "White Paper/Memo" | "Academic Paper" | "Conference Proceedings" | "Journal Article" | "Technical Report" | "Preprint" | "Book Chapter" | "Other";
   venue?: string;

@@ -484,11 +484,9 @@ const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier ===
 						<section
 							class="people-stack"
 							data-people-stack
-							aria-labelledby={`people-group-${group.id}`}
+							aria-label={group.label}
 						>
-							<header class="people-stack-head">
-								<h3 id={`people-group-${group.id}`}>{group.label}</h3>
-							</header>
+							<h3 class="people-stack-title">{group.label}</h3>
 
 							{group.members.length > 0 ? (
 								<div class="people-stack-stage">

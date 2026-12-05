@@ -2,15 +2,23 @@
 import type { FileValue, ImageValue } from "emdash";
 import { Image } from "emdash/ui";
 
+interface PublicationLink {
+	label: string;
+	url?: string | null;
+}
+
 interface PublicationData {
 	title: string;
 	authors?: string | null;
-	venue?: string | null;
 	publication_type?: string | null;
+	format?: string | null;
+	summary?: string | null;
+	venue?: string | null;
 	year?: number | string | null;
 	cover?: ImageValue | string | null;
 	pdf_file?: FileValue | null;
 	external_url?: string | null;
+	links?: PublicationLink[];
 }
 
 interface Props {
@@ -29,13 +37,42 @@ function fileUrl(file: FileValue | null | undefined): string | null {
 	return file.url ?? file.src ?? null;
 }
 
-function downloadHref(data: PublicationData): string | null {
-	return fileUrl(data.pdf_file) ?? data.external_url ?? null;
+function typeLabel(data: PublicationData): string | null {
+	return (
+		data.format?.trim() ||
+		data.venue?.trim() ||
+		data.publication_type?.trim() ||
+		null
+	);
 }
 
-function venueLabel(data: PublicationData): string | null {
-	return data.venue?.trim() || data.publication_type?.trim() || null;
+function publicationLinks(data: PublicationData): Array<{ label: string; url: string }> {
+	const links: Array<{ label: string; url: string }> = [];
+	if (data.format) {
+		if (data.external_url) links.push({ label: "Website", url: data.external_url });
+	} else {
+		const pdf = fileUrl(data.pdf_file);
+		if (pdf) links.push({ label: "Download PDF", url: pdf });
+		else if (data.external_url)
+			links.push({ label: "Download PDF", url: data.external_url });
+	}
+	for (const link of data.links ?? []) {
+		if (link.url) links.push({ label: link.label, url: link.url });
+	}
+	return links;
 }
+
+const showAuthors = entries.some((entry) => Boolean(entry.data.authors?.trim()));
+const showYear = entries.some(
+	(entry) => entry.data.year != null && entry.data.year !== "",
+);
+const tableClass = [
+	"pub-table",
+	!showAuthors && "pub-table--no-authors",
+	!showYear && "pub-table--no-year",
+]
+	.filter(Boolean)
+	.join(" ");
 ---
 
 {entries.length === 0 ? (
@@ -56,20 +93,20 @@ function venueLabel(data: PublicationData): string | null {
 		</span>
 		<p class="pub-empty-title" data-i18n="publications.emptyTitle">No publications yet</p>
 		<p class="pub-empty-body" data-i18n="publications.emptyBody">
-			Published papers and reports for this theme will appear here.
+			Published works and papers for this theme will appear here.
 		</p>
 	</div>
 ) : (
 	<div class="pub-list">
-		<table class="pub-table">
+		<table class={tableClass}>
 			<caption class="sr-only" data-i18n="publications.caption">Publications</caption>
 			<colgroup>
 				<col class="pub-col-cover" />
 				<col class="pub-col-title" />
-				<col class="pub-col-authors" />
+				{showAuthors && <col class="pub-col-authors" />}
 				<col class="pub-col-venue" />
-				<col class="pub-col-year" />
-				<col class="pub-col-download" />
+				{showYear && <col class="pub-col-year" />}
+				<col class="pub-col-links" />
 			</colgroup>
 			<thead>
 				<tr>
@@ -77,19 +114,19 @@ function venueLabel(data: PublicationData): string | null {
 						<span class="sr-only" data-i18n="publications.cover">Cover</span>
 					</th>
 					<th scope="col" data-i18n="publications.title">Title</th>
-					<th scope="col" data-i18n="publications.authors">Authors</th>
+					{showAuthors && (
+						<th scope="col" data-i18n="publications.authors">Authors</th>
+					)}
 					<th scope="col" data-i18n="publications.venue">Venue / Type</th>
-					<th scope="col" data-i18n="publications.year">Year</th>
-					<th scope="col">
-						<span class="sr-only" data-i18n="publications.download">Download</span>
-					</th>
+					{showYear && <th scope="col" data-i18n="publications.year">Year</th>}
+					<th scope="col" data-i18n="publications.links">Links</th>
 				</tr>
 			</thead>
 			<tbody>
 				{entries.map((entry) => {
 					const data = entry.data;
-					const href = downloadHref(data);
-					const venue = venueLabel(data);
+					const links = publicationLinks(data);
+					const type = typeLabel(data);
 					return (
 						<tr>
 							<td class="pub-cover">
@@ -124,48 +161,75 @@ function venueLabel(data: PublicationData): string | null {
 							</td>
 							<td class="pub-title">
 								<span class="pub-title-text">{data.title}</span>
+								{data.summary && <p class="pub-summary">{data.summary}</p>}
 							</td>
-							<td class="pub-authors">
-								{data.authors && (
-									<>
-										<span class="pub-mobile-label" data-i18n="publications.authors">
-											Authors
-										</span>
-										<span>{data.authors}</span>
-									</>
-								)}
-							</td>
+							{showAuthors && (
+								<td class="pub-authors">
+									{data.authors && (
+										<>
+											<span
+												class="pub-mobile-label"
+												data-i18n="publications.authors"
+											>
+												Authors
+											</span>
+											<span>{data.authors}</span>
+										</>
+									)}
+								</td>
+							)}
 							<td class="pub-venue">
-								{venue && (
+								{type && (
 									<>
 										<span class="pub-mobile-label" data-i18n="publications.venue">
 											Venue / Type
 										</span>
-										<span>{venue}</span>
+										<span>{type}</span>
 									</>
 								)}
 							</td>
-							<td class="pub-year">
-								{data.year != null && data.year !== "" && (
-									<>
-										<span class="pub-mobile-label" data-i18n="publications.year">
-											Year
-										</span>
-										<span>{data.year}</span>
-									</>
-								)}
-							</td>
-							<td class="pub-download">
-								{href && (
-									<a
-										class="pub-download-link"
-										href={href}
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<span data-i18n="publications.download">Download PDF</span>
-										<span class="sr-only">: {data.title}</span>
-									</a>
+							{showYear && (
+								<td class="pub-year">
+									{data.year != null && data.year !== "" && (
+										<>
+											<span class="pub-mobile-label" data-i18n="publications.year">
+												Year
+											</span>
+											<span>{data.year}</span>
+										</>
+									)}
+								</td>
+							)}
+							<td class="pub-links-cell">
+								<span class="pub-mobile-label" data-i18n="publications.links">
+									Links
+								</span>
+								{links.length > 0 ? (
+									<ul class="pub-links">
+										{links.map((link) => (
+											<li>
+												<a
+													href={link.url}
+													target="_blank"
+													rel="noopener noreferrer"
+												>
+													<span
+														data-i18n={
+															link.label === "Website"
+																? "publications.website"
+																: link.label === "Download PDF"
+																	? "publications.download"
+																	: undefined
+														}
+													>
+														{link.label}
+													</span>
+												</a>
+											</li>
+										))}
+									</ul>
+								) : (
+									<span class="pub-no-links">—</span>
 								)}
 							</td>
 						</tr>
