@@ -282,7 +282,7 @@ h4, .h4 { font-size: 20px; line-height: 1.35; font-weight: 650; }
 }
 @media (max-width: 899px) {
   .hero-cover::before {
-    background: linear-gradient(180deg, rgba(16, 19, 25, 0.58) 0%, rgba(16, 19, 25, 0.44) 68%, rgba(16, 19, 25, 0.16) 100%);
+    background: linear-gradient(180deg, rgba(16, 19, 25, 0.34) 0%, rgba(16, 19, 25, 0.16) 52%, rgba(16, 19, 25, 0.04) 100%);
   }
 }
 .hero-cover-art {
@@ -342,10 +342,12 @@ html[lang="th"] .hero-panel .display {
   .hero-panel {
     min-height: 100%;
     align-items: center;
+    justify-content: flex-start;
     text-align: center;
   }
   .hero-panel .display {
-    margin-block: auto;
+    margin-block: 0;
+    text-shadow: 0 2px 28px rgba(16, 19, 25, 0.38);
   }
   .hero-actions {
     margin-top: auto;
