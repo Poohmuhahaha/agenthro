@@ -1,5 +1,5 @@
 ---
-import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
+import { getEmDashCollection, getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
 import {
 	WidgetArea,
 	EmDashHead,
@@ -10,6 +10,7 @@ import { createPublicPageContext } from "emdash/page";
 import LiveSearch from "emdash/ui/search";
 import { Font } from "astro:assets";
 import { getSiteLocale } from "../utils/locale";
+import { hasVisiblePeople } from "../utils/people-groups";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 import "../styles/tokens.css";
 import "../styles/theme.css";
@@ -42,13 +43,17 @@ const {
 	author,
 	content,
 } = Astro.props;
-const [settingsResult, menuResult] = await Promise.all([
+const [settingsResult, menuResult, sectionsResult, peopleResult] = await Promise.all([
 	getSiteSettingsWithCacheHint(),
 	getMenuWithCacheHint("primary"),
+	getEmDashCollection("sections", { limit: 100 }),
+	getEmDashCollection("people", { limit: 100 }),
 ]);
 if (Astro.cache?.enabled) {
 	Astro.cache.set(settingsResult.cacheHint);
 	Astro.cache.set(menuResult.cacheHint);
+	Astro.cache.set(sectionsResult.cacheHint);
+	Astro.cache.set(peopleResult.cacheHint);
 }
 
 const { siteTitle, siteTagline, siteLogo } = resolveBlogSiteIdentity(
@@ -61,7 +66,34 @@ const titleIncludesSiteName =
 const fullTitle = titleIncludesSiteName ? title : `${title} — ${siteTitle}`;
 
 const menu = menuResult.data;
-const menuItems = menu?.items ?? [];
+const publishedSectionIds = new Set(
+	sectionsResult.entries
+		.map((entry) => entry.id)
+		.filter((id) => id !== "people" || hasVisiblePeople(peopleResult.entries)),
+);
+const managedSectionKeys = new Set([
+	"hero",
+	"logos",
+	"research",
+	"works",
+	"services",
+	"events",
+	"sponsorship",
+	"people",
+	"join",
+	"about",
+]);
+const sectionAnchorAliases: Record<string, string> = {
+	affiliations: "logos",
+};
+const isPublishedNavUrl = (url: string) => {
+	const match = /^\/?#([^/?#]+)\/?$/.exec(url);
+	if (!match) return true;
+	const sectionKey = sectionAnchorAliases[match[1]] ?? match[1];
+	if (!managedSectionKeys.has(sectionKey)) return true;
+	return publishedSectionIds.has(sectionKey);
+};
+const menuItems = (menu?.items ?? []).filter((item) => isPublishedNavUrl(item.url ?? ""));
 
 // Build public page context for plugin contributions
 // SEO data is passed here and rendered securely by EmDashHead

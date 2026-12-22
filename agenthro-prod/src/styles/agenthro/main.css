@@ -1017,6 +1017,17 @@ a.four-a-item.is-active:hover {
   padding-bottom: 64px;
   overflow: visible;
 }
+@media (min-width: 1051px) {
+  .people-stacks:has(> .people-stack:only-child) {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+    max-width: 560px;
+  }
+  .people-stacks:has(> .people-stack:first-child:nth-last-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 1120px;
+  }
+}
 .people-stack { min-width: 0; }
 .people-stack-title {
   margin: 0 0 var(--ag-space-4);
@@ -1034,29 +1045,6 @@ a.four-a-item.is-active:hover {
   aspect-ratio: 1087.04 / 651.75;
   overflow: visible;
   container-type: inline-size;
-}
-.people-stack-empty {
-  display: grid;
-  place-items: center;
-  gap: var(--ag-space-2);
-  aspect-ratio: 1087.04 / 651.75;
-  padding: var(--ag-space-6);
-  border: 1px dashed var(--ag-border);
-  border-radius: clamp(20px, 5.5cqw, 44px);
-  background: color-mix(in srgb, var(--ag-surface) 70%, transparent);
-  color: var(--ag-text-muted);
-  text-align: center;
-}
-.people-stack-empty span {
-  font-family: var(--ag-font-mono);
-  font-size: 26px;
-  line-height: 1;
-}
-.people-stack-empty p {
-  font-family: var(--ag-font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .profile-card {
@@ -1221,7 +1209,6 @@ a.four-a-item.is-active:hover {
   .profile-card .role {
     font-size: clamp(18px, 6.2cqw, 24px);
   }
-  .people-stack-empty { aspect-ratio: 1087.04 / 651.75; }
 }
 @media (prefers-reduced-motion: reduce) {
   .profile-card { transition: none; }

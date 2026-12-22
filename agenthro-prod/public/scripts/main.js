@@ -60,7 +60,6 @@
     'logos.affiliation': 'เครือข่ายความร่วมมือด้านการวิจัย',
     'projects.soon': 'เร็ว ๆ นี้',
     'people.title': 'ทีมงาน', 'people.lede': 'นักวิจัย ที่ปรึกษา วิศวกร และผู้ร่วมงานเบื้องหลัง AGENTHRO',
-    'people.empty': 'ยังไม่มีสมาชิก',
     'join.wanna': 'อยากร่วมทีมกับเราไหม?',
     'join.click': 'คลิกที่นี่',
     'about.eyebrow': 'เกี่ยวกับเรา',

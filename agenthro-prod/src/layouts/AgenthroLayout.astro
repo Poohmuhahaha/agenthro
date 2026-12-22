@@ -1,7 +1,8 @@
 ---
-import { getMenu, getSiteSettings } from "emdash";
+import { getEmDashCollection, getMenu, getSiteSettings } from "emdash";
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
+import { hasVisiblePeople } from "../utils/people-groups";
 import "../styles/agenthro/tokens.css";
 import "../styles/agenthro/main.css";
 
@@ -15,6 +16,7 @@ interface Props {
 	canonical?: string | null;
 	publishedTime?: string | null;
 	modifiedTime?: string | null;
+	publishedSections?: string[];
 }
 
 const {
@@ -27,9 +29,29 @@ const {
 	canonical,
 	publishedTime,
 	modifiedTime,
+	publishedSections,
 } = Astro.props;
 
-const [menu, settings] = await Promise.all([getMenu("primary"), getSiteSettings()]);
+const needsSections = publishedSections === undefined;
+const [menu, settings, sectionsResult, peopleResult] = await Promise.all([
+	getMenu("primary"),
+	getSiteSettings(),
+	needsSections ? getEmDashCollection("sections", { limit: 100 }) : null,
+	needsSections ? getEmDashCollection("people", { limit: 100 }) : null,
+]);
+
+if (Astro.cache?.enabled) {
+	if (sectionsResult) Astro.cache.set(sectionsResult.cacheHint);
+	if (peopleResult) Astro.cache.set(peopleResult.cacheHint);
+}
+
+const publishedSectionIds = new Set(
+	publishedSections ??
+		(sectionsResult?.entries ?? [])
+			.map((entry) => entry.id)
+			.filter((id) => id !== "people" || hasVisiblePeople(peopleResult?.entries ?? [])),
+);
+
 const siteTitle = settings.title || "AGENTHRO";
 const siteTagline = settings.tagline || "We invent others to understand ourselves.";
 
@@ -70,8 +92,34 @@ const fallbackItems = [
 	{ label: "Blog", url: "/blog" },
 ];
 
+const managedSectionKeys = new Set([
+	"hero",
+	"logos",
+	"research",
+	"works",
+	"services",
+	"events",
+	"sponsorship",
+	"people",
+	"join",
+	"about",
+]);
+
+const sectionAnchorAliases: Record<string, string> = {
+	affiliations: "logos",
+};
+
+const isPublishedNavUrl = (url: string) => {
+	const match = /^\/?#([^/?#]+)\/?$/.exec(url);
+	if (!match) return true;
+	const sectionKey = sectionAnchorAliases[match[1]] ?? match[1];
+	if (!managedSectionKeys.has(sectionKey)) return true;
+	return publishedSectionIds.has(sectionKey);
+};
+
 const navItems = (menu?.items?.length ? menu.items : fallbackItems)
 	.filter((item) => item.url)
+	.filter((item) => isPublishedNavUrl(item.url))
 	.map((item) => {
 		const href = isHome && item.url.startsWith("/#") ? item.url.slice(1) : item.url;
 		return {

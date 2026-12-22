@@ -2,6 +2,7 @@
 import { getEmDashCollection } from "emdash";
 import AgenthroLayout from "../layouts/AgenthroLayout.astro";
 import ThemeCards from "../components/ThemeCards.astro";
+import { groupPeople } from "../utils/people-groups";
 
 const [
 	sectionsResult,
@@ -45,6 +46,9 @@ const bySort = <T extends { data: { sort?: number } }>(a: T, b: T) =>
 const sectionEntries = sectionsResult.entries;
 const section = (key: string) =>
 	sectionEntries.find((entry) => entry.id === key)?.data;
+const publishedSections = sectionEntries
+	.map((entry) => entry.id)
+	.filter((id) => id !== "people" || groupPeople(peopleResult.entries).length > 0);
 
 const hero = section("hero");
 const logos = section("logos");
@@ -57,6 +61,21 @@ const peopleSection = section("people");
 const join = section("join");
 const about = section("about");
 
+function anchorSectionFor(href: string | null | undefined) {
+	const match = (href ?? "").trim().match(/^(?:\/)?#([A-Za-z0-9_-]+)$/);
+	if (!match) return null;
+	return match[1] === "affiliations" ? "logos" : match[1];
+}
+
+const heroCta1Href = hero?.cta1_url ?? "#works";
+const heroCta2Href = hero?.cta2_url ?? "#sponsorship";
+const isHeroCtaVisible = (href: string) => {
+	const key = anchorSectionFor(href);
+	return !key || publishedSections.includes(key);
+};
+const showHeroCta1 = isHeroCtaVisible(heroCta1Href);
+const showHeroCta2 = isHeroCtaVisible(heroCta2Href);
+
 const themes = [...themesResult.entries].sort(bySort);
 const projects = [...projectsResult.entries].sort(bySort);
 const services = [...servicesResult.entries].sort(bySort);
@@ -66,30 +85,7 @@ const sponsorEntries = [...sponsorsResult.entries].sort(bySort);
 const people = [...peopleResult.entries].sort(bySort);
 const principles = [...principlesResult.entries].sort(bySort);
 
-const peopleGroups = [
-	{
-		id: "manager",
-		label: "Manager",
-		roles: ["DIRECTOR", "ADVISOR", "MANAGER", "MANAGEMENT", "LEAD"],
-	},
-	{
-		id: "scholarship-researchers",
-		label: "Scholarship Researchers",
-		roles: ["RESEARCHER", "SCHOLARSHIP RESEARCHER", "RESEARCH SCIENTIST"],
-	},
-	{
-		id: "research-affiliate",
-		label: "Research Affiliate",
-		roles: ["RESEARCH AFFILIATE", "AFFILIATE"],
-	},
-];
-
-const peopleByGroup = peopleGroups.map((group) => ({
-	...group,
-	members: people.filter((person) =>
-		group.roles.includes((person.data.role ?? "").trim().toUpperCase()),
-	),
-}));
+const peopleByGroup = groupPeople(people);
 
 const cardRotations = [-1.5, 2.5, -2.5, 3, -3, 1.5, -1.5];
 const cardOffsetsX = [0, 1.5, -1.5, 2, -2, 1, -1];
@@ -120,8 +116,6 @@ const projectData = projects.map((project) => ({
 	title: project.data.title,
 	url: project.data.url ?? "",
 	background: project.data.background ?? "",
-	cover: typeof project.data.cover === "object" ? imageUrl(project.data.cover) : "",
-	hide_title: project.data.hide_title ?? false,
 	coming_soon: project.data.coming_soon ?? false,
 }));
 
@@ -136,7 +130,9 @@ const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier ===
 	title="AGENTHRO · The Agenthropology Initiative"
 	description="AGENTHRO, The Agenthropology Initiative. We invent others to understand ourselves. Understanding humans through the agents we create, imagine, and live with."
 	isHome={true}
+	publishedSections={publishedSections}
 >
+	{hero && (
 	<section class="hero-cover" aria-labelledby="hero-title">
 		<iframe
 			class="hero-cover-art hero-cover-scene"
@@ -152,22 +148,28 @@ const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier ===
 				<h1 class="display" id="hero-title" data-i18n="hero.title">
 					{hero?.title ?? "What makes something an agent?"}
 				</h1>
-				<div class="hero-actions">
-					<a
-						class="ag-button ag-button--primary"
-						href={hero?.cta1_url ?? "#works"}
-						data-i18n="hero.cta1"
-					>
-						{hero?.cta1_label ?? "Explore selected works"}
-					</a>
-					<a
-						class="ag-button ag-button--secondary"
-						href={hero?.cta2_url ?? "#sponsorship"}
-						data-i18n="hero.cta2"
-					>
-						{hero?.cta2_label ?? "Sponsorship"}
-					</a>
-				</div>
+				{(showHeroCta1 || showHeroCta2) && (
+					<div class="hero-actions">
+						{showHeroCta1 && (
+							<a
+								class="ag-button ag-button--primary"
+								href={heroCta1Href}
+								data-i18n="hero.cta1"
+							>
+								{hero?.cta1_label ?? "Explore selected works"}
+							</a>
+						)}
+						{showHeroCta2 && (
+							<a
+								class="ag-button ag-button--secondary"
+								href={heroCta2Href}
+								data-i18n="hero.cta2"
+							>
+								{hero?.cta2_label ?? "Sponsorship"}
+							</a>
+						)}
+					</div>
+				)}
 			</div>
 		</div>
 
@@ -189,7 +191,9 @@ const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier ===
 			</div>
 		)}
 	</section>
+	)}
 
+	{logos && (
 	<section
 		class="logo-wall"
 		id="affiliations"
@@ -271,7 +275,9 @@ const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier ===
 			}
 		</div>
 	</section>
+	)}
 
+	{research && (
 	<section class="section" id="research" aria-labelledby="research-title">
 		<div class="container research-stack">
 			<header class="section-head section-head--row">
@@ -286,7 +292,10 @@ const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier ===
 			<ThemeCards themes={themes} label="Four research themes" />
 		</div>
 	</section>
+	)}
 
+	{works && (
+	<>
 	<section class="hero-code-section" id="works" aria-label="Selected projects">
 		<h2 class="fp-caption">
 			<span class="fp-cap-1" data-i18n="works.cap1">{works?.caption1 ?? "SELECTED"}</span>
@@ -315,7 +324,7 @@ const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier ===
 				var title = project.title || (slot.titleLines || []).join(' ');
 				return Object.assign({}, slot, {
 					name: title.replace(/\n/g, ' '),
-					titleLines: (project.hide_title ? '' : title)
+					titleLines: title
 						.split('\n')
 						.map(function (line) { return line.trim(); })
 						.filter(Boolean),
@@ -326,7 +335,10 @@ const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier ===
 			});
 		})();
 	</script>
+	</>
+	)}
 
+	{servicesSection && (
 	<section class="section" id="services" aria-labelledby="services-title">
 		<div class="container">
 			<header class="section-head section-head--row">
@@ -338,34 +350,38 @@ const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier ===
 				</p>
 			</header>
 
-			<ul class="services-list">
-				{services.map((service) => (
-					<li class="service-card" style={`--accent: ${service.data.accent ?? "var(--ag-sky)"}`}>
-						<div class="service-main">
-							<h3 data-i18n={service.data.title_i18n || undefined}>{service.data.title}</h3>
-							<p class="muted" data-i18n={service.data.description_i18n || undefined}>
-								{service.data.description}
-							</p>
-						</div>
-						<div class="service-price">
-							<span class="price-val">{service.data.price}</span>
-							<span class="meta" data-i18n="services.perProject">per project</span>
-						</div>
-						{service.data.cta_url && (
-							<a
-								class="ag-button ag-button--ink"
-								href={service.data.cta_url}
-								data-i18n="services.cta"
-							>
-								{service.data.cta_label ?? "Request service"}
-							</a>
-						)}
-					</li>
-				))}
-			</ul>
+			{services.length > 0 && (
+				<ul class="services-list">
+					{services.map((service) => (
+						<li class="service-card" style={`--accent: ${service.data.accent ?? "var(--ag-sky)"}`}>
+							<div class="service-main">
+								<h3 data-i18n={service.data.title_i18n || undefined}>{service.data.title}</h3>
+								<p class="muted" data-i18n={service.data.description_i18n || undefined}>
+									{service.data.description}
+								</p>
+							</div>
+							<div class="service-price">
+								<span class="price-val">{service.data.price}</span>
+								<span class="meta" data-i18n="services.perProject">per project</span>
+							</div>
+							{service.data.cta_url && (
+								<a
+									class="ag-button ag-button--ink"
+									href={service.data.cta_url}
+									data-i18n="services.cta"
+								>
+									{service.data.cta_label ?? "Request service"}
+								</a>
+							)}
+						</li>
+					))}
+				</ul>
+			)}
 		</div>
 	</section>
+	)}
 
+	{eventsSection && (
 	<section class="section" id="events" aria-labelledby="events-title">
 		<div class="container">
 			<header class="section-head section-head--row">
@@ -377,50 +393,54 @@ const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier ===
 				</p>
 			</header>
 
-			<div class="events-grid">
-				{eventGroups.map((group) => {
-					const groupPoster = imageUrl(group.data.cover);
-					const posterRatio = (group.data as { poster_ratio?: string }).poster_ratio;
-					return (
-						<article
-							class="event-col"
-							style={`--accent: ${group.data.accent ?? "var(--ag-sky)"}`}
-						>
-							<h3 data-i18n={group.data.title_i18n || undefined}>{group.data.title}</h3>
-							<ul class="event-links">
-								{(group.data.links ?? []).map((link) => {
-									const poster = imageUrl(link.poster) ?? groupPoster;
-									return link.url ? (
-										<li>
-											<a
-												href={link.url}
-												target="_blank"
-												rel="noopener noreferrer"
-												data-i18n={link.i18n_key || undefined}
-												data-poster={poster ?? undefined}
-												data-poster-ratio={posterRatio || undefined}
-											>
-												{link.label}
-											</a>
-										</li>
-									) : (
-										<li>
-											<span data-i18n={link.i18n_key || undefined}>{link.label}</span>
-										</li>
-									);
-								})}
-							</ul>
-						</article>
-					);
-				})}
-			</div>
+			{eventGroups.length > 0 && (
+				<div class="events-grid">
+					{eventGroups.map((group) => {
+						const groupPoster = imageUrl(group.data.cover);
+						const posterRatio = (group.data as { poster_ratio?: string }).poster_ratio;
+						return (
+							<article
+								class="event-col"
+								style={`--accent: ${group.data.accent ?? "var(--ag-sky)"}`}
+							>
+								<h3 data-i18n={group.data.title_i18n || undefined}>{group.data.title}</h3>
+								<ul class="event-links">
+									{(group.data.links ?? []).map((link) => {
+										const poster = imageUrl(link.poster) ?? groupPoster;
+										return link.url ? (
+											<li>
+												<a
+													href={link.url}
+													target="_blank"
+													rel="noopener noreferrer"
+													data-i18n={link.i18n_key || undefined}
+													data-poster={poster ?? undefined}
+													data-poster-ratio={posterRatio || undefined}
+												>
+													{link.label}
+												</a>
+											</li>
+										) : (
+											<li>
+												<span data-i18n={link.i18n_key || undefined}>{link.label}</span>
+											</li>
+										);
+									})}
+								</ul>
+							</article>
+						);
+					})}
+				</div>
+			)}
 
 			<div class="event-poster-preview" id="event-poster-preview" aria-hidden="true">
 				<img alt="" />
 			</div>
 		</div>
 	</section>
+	)}
 
+	{sponsorship && (
 	<section class="section" id="sponsorship" aria-labelledby="sponsorship-title">
 		<div class="container">
 			<header class="section-head section-head--row">
@@ -432,41 +452,45 @@ const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier ===
 				</p>
 			</header>
 
-			<ul class="sponsor-grid">
-				{sponsorTiers.map((tier) => (
-					<li class="sponsor-card" style={`--accent: ${tier.data.accent ?? "var(--ag-sky)"}`}>
-						<div class="sponsor-head">
-							<h3>{tier.data.name}</h3>
-							<p class="price-val">{tier.data.price}</p>
-						</div>
-						{tier.data.coming_soon ? (
-							<span class="coming-label" data-i18n="sponsor.vip">Coming soon</span>
-						) : (
-							<>
-								{(tier.data.benefits ?? []).length > 0 && (
-									<ul class="sponsor-benefits">
-										{(tier.data.benefits ?? []).map((benefit) => (
-											<li data-i18n={benefit.i18n_key || undefined}>{benefit.text}</li>
-										))}
-									</ul>
-								)}
-								{tier.data.cta_url && (
-									<a
-										class="ag-button ag-button--ink"
-										href={tier.data.cta_url}
-										data-i18n="sponsor.cta"
-									>
-										{tier.data.cta_label ?? "Inquire"}
-									</a>
-								)}
-							</>
-						)}
-					</li>
-				))}
-			</ul>
+			{sponsorTiers.length > 0 && (
+				<ul class="sponsor-grid">
+					{sponsorTiers.map((tier) => (
+						<li class="sponsor-card" style={`--accent: ${tier.data.accent ?? "var(--ag-sky)"}`}>
+							<div class="sponsor-head">
+								<h3>{tier.data.name}</h3>
+								<p class="price-val">{tier.data.price}</p>
+							</div>
+							{tier.data.coming_soon ? (
+								<span class="coming-label" data-i18n="sponsor.vip">Coming soon</span>
+							) : (
+								<>
+									{(tier.data.benefits ?? []).length > 0 && (
+										<ul class="sponsor-benefits">
+											{(tier.data.benefits ?? []).map((benefit) => (
+												<li data-i18n={benefit.i18n_key || undefined}>{benefit.text}</li>
+											))}
+										</ul>
+									)}
+									{tier.data.cta_url && (
+										<a
+											class="ag-button ag-button--ink"
+											href={tier.data.cta_url}
+											data-i18n="sponsor.cta"
+										>
+											{tier.data.cta_label ?? "Inquire"}
+										</a>
+									)}
+								</>
+							)}
+						</li>
+					))}
+				</ul>
+			)}
 		</div>
 	</section>
+	)}
 
+	{peopleSection && peopleByGroup.length > 0 && (
 	<section class="section people-section" id="people" aria-labelledby="people-title">
 		<div class="container">
 			<header class="people-header">
@@ -478,87 +502,80 @@ const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier ===
 				</p>
 			</header>
 
-			{people.length > 0 && (
-				<div class="people-stacks">
-					{peopleByGroup.map((group) => (
-						<section
-							class="people-stack"
-							data-people-stack
-							aria-label={group.label}
-						>
-							<h3 class="people-stack-title">{group.label}</h3>
+			<div class="people-stacks">
+				{peopleByGroup.map((group) => (
+					<section
+						class="people-stack"
+						data-people-stack
+						aria-label={group.label}
+					>
+						<h3 class="people-stack-title">{group.label}</h3>
 
-							{group.members.length > 0 ? (
-								<div class="people-stack-stage">
-									{group.members.map((person, index) => {
-										const portrait = imageUrl(person.data.portrait);
-										const role = (person.data.role ?? "").trim();
-										const roleLines = role.split(/\s+/).filter(Boolean);
-										const rotation = cardRotations[index % cardRotations.length];
-										const offsetX = cardOffsetsX[index % cardOffsetsX.length];
-										const offsetY = cardOffsetsY[index % cardOffsetsY.length];
-										return (
-											<article
-												class="profile-card"
-												style={`--card-index: ${index}; --card-rotation: ${rotation}deg; --card-x: ${offsetX}%; --card-y: ${offsetY}%;`}
-												aria-label={`${person.data.name}, ${role}`}
+						<div class="people-stack-stage">
+							{group.members.map((person, index) => {
+								const portrait = imageUrl(person.data.portrait);
+								const role = (person.data.role ?? "").trim();
+								const roleLines = role.split(/\s+/).filter(Boolean);
+								const rotation = cardRotations[index % cardRotations.length];
+								const offsetX = cardOffsetsX[index % cardOffsetsX.length];
+								const offsetY = cardOffsetsY[index % cardOffsetsY.length];
+								return (
+									<article
+										class="profile-card"
+										style={`--card-index: ${index}; --card-rotation: ${rotation}deg; --card-x: ${offsetX}%; --card-y: ${offsetY}%;`}
+										aria-label={`${person.data.name}, ${role}`}
+									>
+										{portrait ? (
+											<div class="identity-panel has-portrait">
+												<img
+													class="portrait"
+													src={portrait}
+													alt={`Portrait of ${person.data.name}`}
+													loading="lazy"
+												/>
+											</div>
+										) : (
+											<div class="identity-panel">
+												<p class="initials">
+													{person.data.initials || initialsFor(person.data.name)}
+												</p>
+											</div>
+										)}
+										<div class="profile-content">
+											<h3>{person.data.name}</h3>
+											<p class="eyebrow">
+												{person.data.eyebrow ?? "PEOPLE / AGENTHRO"}
+											</p>
+											<p
+												class:list={[
+													"role",
+													person.data.role_multiline && "role-multiline",
+												]}
 											>
-												{portrait ? (
-													<div class="identity-panel has-portrait">
-														<img
-															class="portrait"
-															src={portrait}
-															alt={`Portrait of ${person.data.name}`}
-															loading="lazy"
-														/>
-													</div>
-												) : (
-													<div class="identity-panel">
-														<p class="initials">
-															{person.data.initials || initialsFor(person.data.name)}
-														</p>
-													</div>
-												)}
-												<div class="profile-content">
-													<h3>{person.data.name}</h3>
-													<p class="eyebrow">
-														{person.data.eyebrow ?? "PEOPLE / AGENTHRO"}
-													</p>
-													<p
-														class:list={[
-															"role",
-															person.data.role_multiline && "role-multiline",
-														]}
-													>
-														{person.data.role_multiline
-															? roleLines.map((line, lineIndex) => (
-																	<>
-																		{lineIndex > 0 && <br />}
-																		{line}
-																	</>
-																))
-															: role}
-													</p>
-													<p class="description">{person.data.description}</p>
-													<p class="footer">{person.data.footer}</p>
-												</div>
-											</article>
-										);
-									})}
-								</div>
-							) : (
-								<div class="people-stack-empty">
-									<span aria-hidden="true">+</span>
-									<p data-i18n="people.empty">No members yet</p>
-								</div>
-							)}
-						</section>
-					))}
-				</div>
-			)}
+												{person.data.role_multiline
+													? roleLines.map((line, lineIndex) => (
+															<>
+																{lineIndex > 0 && <br />}
+																{line}
+															</>
+														))
+													: role}
+											</p>
+											<p class="description">{person.data.description}</p>
+											<p class="footer">{person.data.footer}</p>
+										</div>
+									</article>
+								);
+							})}
+						</div>
+					</section>
+				))}
+			</div>
 		</div>
 	</section>
+	)}
 
+	{join && (
 	<section class="wanna-join" id="join" aria-labelledby="join-title">
 		<div class="container wanna-join-inner">
 			<h2 class="wanna-title" id="join-title" data-i18n="join.wanna">
@@ -577,7 +594,9 @@ const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier ===
 			)}
 		</div>
 	</section>
+	)}
 
+	{about && (
 	<section class="section" id="about" aria-labelledby="about-title">
 		<div class="container about-stack">
 			<header class="section-head section-head--row">
@@ -587,14 +606,17 @@ const affiliationSponsors = sponsorEntries.filter((entry) => entry.data.tier ===
 				</p>
 			</header>
 
-			<ul class="about-pillars">
-				{principles.map((principle) => (
-					<li class="about-pillar" style={`--accent: ${principle.data.accent ?? "var(--ag-sky-light)"}`}>
-						<h3 data-i18n={principle.data.title_i18n || undefined}>{principle.data.title}</h3>
-						<p data-i18n={principle.data.body_i18n || undefined}>{principle.data.body}</p>
-					</li>
-				))}
-			</ul>
+			{principles.length > 0 && (
+				<ul class="about-pillars">
+					{principles.map((principle) => (
+						<li class="about-pillar" style={`--accent: ${principle.data.accent ?? "var(--ag-sky-light)"}`}>
+							<h3 data-i18n={principle.data.title_i18n || undefined}>{principle.data.title}</h3>
+							<p data-i18n={principle.data.body_i18n || undefined}>{principle.data.body}</p>
+						</li>
+					))}
+				</ul>
+			)}
 		</div>
 	</section>
+	)}
 </AgenthroLayout>
